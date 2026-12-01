@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Events\SubmissionCreated;
+use App\Events\SubmissionGraded;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GradeResource;
 use App\Http\Resources\SubmissionCollection;
@@ -10,6 +12,7 @@ use App\Models\Assignment;
 use App\Models\Grade;
 use App\Models\Submission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -57,7 +60,7 @@ class SubmissionController extends Controller
         }
 
         $validated = $request->validate([
-            'score'    => ['required', 'numeric', 'min:0', 'max:' . $assignment->max_score],
+            'score' => ['required', 'numeric', 'min:0', 'max:'.$assignment->max_score],
             'feedback' => ['nullable', 'string', 'max:2000'],
         ]);
 
@@ -65,8 +68,8 @@ class SubmissionController extends Controller
             ['submission_id' => $submission->id],
             [
                 'graded_by' => $user->id,
-                'score'     => $validated['score'],
-                'feedback'  => $validated['feedback'] ?? null,
+                'score' => $validated['score'],
+                'feedback' => $validated['feedback'] ?? null,
                 'graded_at' => now(),
             ]
         );
@@ -75,7 +78,7 @@ class SubmissionController extends Controller
 
         // Dispatch event SubmissionGraded alih-alih memanggil notify() langsung.
         if ($submission->student) {
-            \App\Events\SubmissionGraded::dispatch($grade, ! $created);
+            SubmissionGraded::dispatch($grade, ! $created);
         }
 
         $grade->load('grader');
@@ -129,7 +132,7 @@ class SubmissionController extends Controller
             ]);
         }
 
-        // 5. Sudah dinilai -> tidak boleh diubah lagi.
+        // 5. Cek submission yang sudah ada.
         $existing = Submission::where('assignment_id', $assignment->id)
             ->where('user_id', $user->id)
             ->first();
@@ -138,39 +141,72 @@ class SubmissionController extends Controller
             abort(409, 'Tugas ini sudah dinilai dan tidak dapat dikumpulkan ulang.');
         }
 
-        // 6. Simpan file di disk privat dengan nama acak buatan Laravel
-        //    (nama dari klien TIDAK dipakai sebagai path -> aman dari path traversal).
+        // 6. Simpan file baru pada disk privat.
         $file = $request->file('file');
         $size = $file->getSize();
         $originalName = Str::limit(basename($file->getClientOriginalName()), 255, '');
-        $path = $file->store("submissions/{$assignment->id}");
+        $path = $file->store("submissions/{$assignment->id}", 'local');
+
+        if (! $path) {
+            throw new \RuntimeException('Gagal menyimpan file pengumpulan.');
+        }
 
         try {
-            $submission = Submission::updateOrCreate(
-                ['assignment_id' => $assignment->id, 'user_id' => $user->id],
-                [
-                    'file_path'     => $path,
-                    'original_name' => $originalName,
-                    'file_size'     => $size,
-                    'note'          => $validated['note'] ?? null,
-                    'submitted_at'  => now(),
-                    'is_late'       => $isLate,
-                ]
-            );
+            [$submission, $oldPath] = DB::transaction(function () use (
+                $assignment,
+                $user,
+                $path,
+                $originalName,
+                $size,
+                $validated,
+                $isLate
+            ) {
+                // Kunci record agar pemeriksaan dan pembaruan lebih aman.
+                $current = Submission::where('assignment_id', $assignment->id)
+                    ->where('user_id', $user->id)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Periksa kembali status penilaian di dalam transaksi.
+                if ($current && $current->grade()->exists()) {
+                    abort(409, 'Tugas ini sudah dinilai dan tidak dapat dikumpulkan ulang.');
+                }
+
+                $oldPath = $current?->file_path;
+
+                $submission = Submission::updateOrCreate(
+                    [
+                        'assignment_id' => $assignment->id,
+                        'user_id' => $user->id,
+                    ],
+                    [
+                        'file_path' => $path,
+                        'original_name' => $originalName,
+                        'file_size' => $size,
+                        'note' => $validated['note'] ?? null,
+                        'submitted_at' => now(),
+                        'is_late' => $isLate,
+                    ]
+                );
+
+                return [$submission, $oldPath];
+            });
         } catch (\Throwable $e) {
-            Storage::delete($path);   // jangan tinggalkan file yatim
+            // Jika transaksi gagal, bersihkan file baru.
+            Storage::disk('local')->delete($path);
+
             throw $e;
         }
 
         $created = $submission->wasRecentlyCreated;
 
-        // Kirim ulang: hapus file lama.
-        if ($existing && $existing->file_path !== $path) {
-            Storage::delete($existing->file_path);
+        // Hapus file lama hanya setelah transaksi berhasil.
+        if ($oldPath && $oldPath !== $path) {
+            Storage::disk('local')->delete($oldPath);
         }
 
         // Dispatch Event SubmissionCreated (Asinkron)
-        \App\Events\SubmissionCreated::dispatch($submission, ! $created);
+        SubmissionCreated::dispatch($submission, ! $created);
 
         return (new SubmissionResource($submission))
             ->response()

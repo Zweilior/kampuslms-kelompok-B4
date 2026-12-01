@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 class AuthorizationErrorPagesTest extends TestCase
@@ -86,10 +87,30 @@ class AuthorizationErrorPagesTest extends TestCase
         $view419 = view('errors.419')->render();
         $this->assertStringContainsString('419', $view419);
         $this->assertStringContainsString('Sesi Halaman Telah Berakhir', $view419);
+        $this->assertStringContainsString('Data formulir yang belum dikirim mungkin tidak tersimpan.', $view419);
+        $this->assertStringContainsString('Masuk Kembali', $view419);
 
         $view503 = view('errors.503')->render();
         $this->assertStringContainsString('503', $view503);
         $this->assertStringContainsString('Sistem Dalam Pemeliharaan', $view503);
+    }
+
+    public function test_404_page_does_not_expose_exception_message_in_the_title(): void
+    {
+        $view = view('errors.404', [
+            'exception' => new NotFoundHttpException('Sensitive internal detail'),
+        ])->render();
+
+        $this->assertStringContainsString('404 — Halaman Tidak Ditemukan | EduSpace', $view);
+        $this->assertStringNotContainsString('Sensitive internal detail', $view);
+    }
+
+    public function test_about_member_details_are_not_misrepresented_as_a_modal_dialog(): void
+    {
+        $view = view('tentang')->render();
+
+        $this->assertStringContainsString('role="region"', $view);
+        $this->assertStringNotContainsString('aria-modal="true"', $view);
     }
 
     public function test_navbar_has_mobile_hamburger_and_brand(): void

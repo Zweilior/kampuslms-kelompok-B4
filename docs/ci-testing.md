@@ -2,9 +2,8 @@
 
 **Proyek:** KampusLMS / EduSpace (Kelompok B4)  
 **Komponen:** Continuous Integration (CI) & Automated Testing  
-**Verifikasi lokal:** 1 Desember 2026
-
-**Run GitHub Actions terakhir yang diperiksa:** [#174 — 23 November 2026](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/runs/45192170409)
+**Verifikasi lokal:** 1 Desember 2026  
+**Run GitHub Actions terakhir yang diperiksa:** [#185 — 1 Desember 2026 (`main`, `9b8c65f`)](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/runs/46648346200)  
 **Status run tersebut:** ![CI](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/workflows/ci.yml/badge.svg) **SUCCESS**
 
 ---
@@ -111,17 +110,37 @@ Konfigurasi CI **sama sekali tidak bergantung pada data seeder lokal (`db:seed`)
 
 ## 3. Hasil Pengujian dan Cakupan
 
-Run terakhir yang diperiksa adalah workflow `CI` run **#174** pada branch `main`, commit `80108130cdc65691e49ca0ffe94aa795d2d596d5`. Job `tests` dan seluruh langkahnya berstatus sukses. Log run dan eksekusi lokal pada commit yang sama mencatat **164 test lulus (926 assertion)**. Hasil ini adalah snapshot revisi tersebut; periksa badge dan tab Actions untuk status yang lebih baru.
+Run `main` terakhir yang diverifikasi adalah workflow `CI` run **[#185](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/runs/46648346200)** pada 1 Desember 2026 (commit `9b8c65fe68746438f2356f583dd3320caf4380ce`, pasca-integrasi Minggu 15 dari seluruh anggota). Job `tests` dan seluruh tahapan pipeline berstatus **success**. Eksekusi `php artisan test` lokal pada revisi terkini juga lulus seluruhnya dengan **175 passed (978 assertions)** dan `0` kegagalan.
 
-| Area cakupan yang terlihat pada test suite | Contoh skenario |
-| --- | --- |
-| Autentikasi dan akses peran | Login, dashboard, policy, dan pembatasan akses admin/dosen/mahasiswa. |
-| Mata kuliah dan enrollment | Manajemen course, pendaftaran, dan pembatasan enrollment. |
-| Tugas, pengumpulan, dan nilai | Validasi tugas, aturan tenggat, submission, unduhan privat, dan penilaian. |
-| API dan notifikasi | Akses API, lazy loading resource, alur notifikasi, dan kepemilikan notifikasi. |
-| Berkas dan tampilan | Validasi tipe/ukuran unggahan, pembersihan file, halaman error, serta tampilan informasi. |
+| Area Cakupan Test Suite (28 Berkas Test) | Berkas Test Utama | Contoh Skenario yang Diuji |
+| :--- | :--- | :--- |
+| Autentikasi, Akses Peran & Error UX | `LoginTest`, `PolicyAccessTest`, `DashboardRoutingTest`, `AuthorizationErrorPagesTest` | Login/logout, *rate limit* login, redirect dashboard per peran, Policy akses lintas peran, serta halaman error 403/404/419 kustom. |
+| Mata Kuliah & Enrollment | `AdminCourseManagementTest`, `AdminCourseEnrollmentTest`, `DosenCourseEditTest`, `DosenCourseEnrollmentTest`, `MahasiswaAccessTest` | CRUD course admin, penolakan hapus course berelasi akademik, *bulk enrollment* (maks. 50), paginasi, proteksi hapus mahasiswa ber-riwayat, dan blokir akses non-peserta (`403`). |
+| Materi, Tugas, Pengumpulan & Nilai | `DosenMaterialsTest`, `MaterialDownloadTest`, `MaterialFileCleanupTest`, `DosenAssignmentsTest`, `MahasiswaSubmissionRouteTest`, `SubmissionDownloadTest`, `MahasiswaGradesTest`, `DosenGradeComponentsTest` | Validasi tipe/ukuran berkas privat, penghapusan fisik berkas, aturan tenggat & status *draft*, transaksi pengumpulan & *resubmission*, komponen nilai berbobot, serta ekspor CSV. |
+| REST API v1 & Pencegahan N+1 | `ApiSubmissionTest`, `ApiLazyLoadingTest` | Pengiriman & pengiriman ulang *submission* via API Sanctum, penolakan *resubmit* pasca-dinilai, penolakan payload update kosong (`422`), penolakan hapus tugas ber-submission (`409`), serta jaminan bebas *lazy loading*. |
+| Notifikasi & Utilitas | `AssignmentPublishedTest`, `GradeNotificationFlowTest`, `NotificationWebTest`, `AboutPageTest`, `FileSizeTest` | Dispatch event notifikasi hanya saat transisi *published* / nilai keluar, kepemilikan & penandaan baca notifikasi bebas N+1, halaman Tentang, serta pemformatan ukuran berkas. |
 
-Tabel ini merangkum cakupan test, bukan atribusi penulis test per anggota. Pembagian kontribusi anggota ada di [laporan akhir](laporan-akhir.md) dan didasarkan pada riwayat serta artefak yang ditinjau.
+Rincian kontribusi pengujian dan modul per anggota dijelaskan pada [Laporan Akhir Proyek](laporan-akhir.md).
+
+---
+
+### Hasil Eksekusi Lokal Terkini — 1 Desember 2026
+
+Pengujian ulang dijalankan setelah penggabungan seluruh PR integrasi Minggu 15 dari anggota kelompok:
+
+```text
+Tests:    175 passed (978 assertions)
+Duration: 9.58s
+```
+
+**Status:** Seluruh test suite lokal dan pipeline GitHub Actions `main` berhasil lulus tanpa kegagalan.
+
+Perubahan integrasi Minggu 15 yang ikut terkunci oleh pengujian meliputi:
+- Pembatasan laju permintaan (*rate limiting*) pada login web dan API (`throttle:5,1`).
+- Penolakan payload pembaruan kosong (`HTTP 422`) pada endpoint tugas dan komponen nilai API.
+- Pengamanan penghapusan mata kuliah dan tugas yang sudah memiliki relasi akademik/pengumpulan (`HTTP 409` / pesan validasi).
+- Transaksi database atomik (`DB::transaction`) dan pengelolaan berkas privat pada pengiriman/pengiriman ulang *submission* API serta penolakan *resubmit* setelah dinilai.
+- Perbaikan halaman error kustom (`403`, `404`, `419`, `500`) dan regresi pada pengujian *enrollment*, *submission*, serta notifikasi.
 
 ---
 
@@ -146,7 +165,7 @@ Dalam lingkungan CI (Linux/Ubuntu Runner), terdapat beberapa perbedaan kritis di
 ### A. Menjalankan di Komputer Lokal
 
 ```bash
-# Menjalankan seluruh test suite (164 tests pada revisi yang diverifikasi)
+# Menjalankan seluruh test suite (175 tests, 978 assertions)
 php artisan test
 
 # Menjalankan pengujian grup tertentu (Unit / Feature)

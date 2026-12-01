@@ -3,6 +3,11 @@
 Dokumen ini mencatat pengukuran performa **sebelum** dan **sesudah** optimisasi.
 Seluruh bagian telah diisi.
 
+**Pengukuran terbaru (1 Desember 2026, berdasarkan output yang dibagikan):** hasil
+`php artisan perf:measure --md` pada aplikasi terbaru telah dimasukkan ke tabel "sesudah
+optimisasi" di bawah. Dataset uji berisi 15 mahasiswa dan 4 tugas. Seluruh 14 halaman berstatus
+200 dan tidak ada query duplikat.
+
 ## 1. Cara mengukur
 
 - Data uji: `php artisan migrate:fresh --seed`. Mata kuliah uji **Pemrograman Web** (15 mahasiswa, 4 tugas), dosen **Budi Santoso**, mahasiswa **Andi Pratama**. Tabel `grades` berisi 497 baris. Data yang sama dipakai untuk pengukuran sebelum dan sesudah (dump `kampus_db_sebelum.sql`).
@@ -10,35 +15,36 @@ Seluruh bagian telah diisi.
 - Verifikasi manual dengan Debugbar (3 November 2026) pada tiga halaman: Rekap nilai (dosen), Daftar tugas (dosen), dan Rekap nilai (admin). Jumlah query sesuai skrip dengan selisih satu, karena Debugbar menghitung `select * from users where id = ?` (user dari sesi) yang dilewati skrip.
 - Catatan membaca angka:
   - Jumlah query adalah angka yang paling stabil.
-  - Waktu dan memori dari CLI hanya untuk membandingkan sebelum dan sesudah, bukan angka absolut Debugbar. Selisih waktu antar pengukuran sekitar 10 sampai 30%, jadi perubahan di bawah itu dianggap noise.
+  - Waktu dan memori dari CLI hanya indikatif, bukan angka absolut Debugbar. Hasil dari sesi berbeda dapat berubah karena kondisi pengukuran; jangan menyimpulkan peningkatan atau regresi waktu tanpa pengukuran terkontrol dengan kondisi yang sama.
   - Kolom "Duplikat" membandingkan teks SQL tanpa nilai binding, sehingga bisa menghasilkan false positive (lihat temuan 3).
 
 ## 2. Hasil sebelum dan sesudah optimisasi
 
-Diurutkan dari jumlah query terbanyak pada pengukuran sebelum optimisasi. Pengukuran "sesudah" dilakukan setelah seluruh perbaikan tergabung, dengan data yang sama.
+Diurutkan dari jumlah query terbanyak pada pengukuran sebelum optimisasi. Kolom "sebelum" berisi pengukuran 3 November 2026; kolom "sesudah" berisi pengukuran terbaru pada 1 Desember 2026 setelah perbaikan tergabung.
 
 | Halaman | Query (sebelum) | Waktu ms (sebelum) | Memori MB (sebelum) | Query (sesudah) | Waktu ms (sesudah) | Memori MB (sesudah) |
 |---------|---:|---:|---:|---:|---:|---:|
-| Daftar pengumpulan (dosen) | 13 | 15.8 | 0.46 | 16 | 14.7 | 0.49 |
-| Rekap nilai (admin) | 11 | 15.5 | 0.42 | 10 | 9.1 | 0.42 |
-| Rekap nilai per matkul (mahasiswa) | 10 | 12.0 | 0.28 | 10 | 7.4 | 0.29 |
-| Daftar tugas (dosen) | 9 | 13.6 | 0.27 | 5 | 5.9 | 0.26 |
-| Rekap nilai (dosen) | 8 | 42.2 | 1.24 | 8 | 25.0 | 1.11 |
-| Dashboard mahasiswa | 8 | 12.4 | 0.34 | 8 | 8.2 | 0.35 |
-| Rekap nilai (mahasiswa) | 7 | 16.9 | 0.80 | 7 | 13.5 | 0.80 |
-| Dashboard dosen | 7 | 15.3 | 0.27 | 5 | 6.1 | 0.25 |
-| Daftar tugas (mahasiswa) | 6 | 8.5 | 0.25 | 6 | 6.2 | 0.26 |
-| Dashboard admin | 6 | 5.7 | 0.22 | 3 | 3.6 | 0.22 |
-| Detail mata kuliah (mahasiswa) | 5 | 5.8 | 0.22 | 5 | 4.6 | 0.23 |
-| Daftar mata kuliah (mahasiswa) | 4 | 8.4 | 0.35 | 4 | 5.5 | 0.36 |
-| Daftar mata kuliah (dosen) | 4 | 5.6 | 0.25 | 4 | 4.3 | 0.25 |
-| Detail mata kuliah (dosen) | 3 | 5.8 | 0.22 | 3 | 4.5 | 0.23 |
+| Daftar pengumpulan (dosen) | 13 | 15.8 | 0.46 | 16 | 38.7 | 0.50 |
+| Rekap nilai (admin) | 11 | 15.5 | 0.42 | 10 | 39.6 | 0.48 |
+| Rekap nilai per matkul (mahasiswa) | 10 | 12.0 | 0.28 | 10 | 19.0 | 0.33 |
+| Daftar tugas (dosen) | 9 | 13.6 | 0.27 | 5 | 14.6 | 0.31 |
+| Rekap nilai (dosen) | 8 | 42.2 | 1.24 | 8 | 40.5 | 0.65 |
+| Dashboard mahasiswa | 8 | 12.4 | 0.34 | 8 | 21.1 | 0.39 |
+| Rekap nilai (mahasiswa) | 7 | 16.9 | 0.80 | 7 | 32.0 | 0.87 |
+| Dashboard dosen | 7 | 15.3 | 0.27 | 5 | 15.9 | 0.30 |
+| Daftar tugas (mahasiswa) | 6 | 8.5 | 0.25 | 6 | 14.2 | 0.30 |
+| Dashboard admin | 6 | 5.7 | 0.22 | 3 | 8.8 | 0.27 |
+| Detail mata kuliah (mahasiswa) | 5 | 5.8 | 0.22 | 5 | 13.8 | 0.27 |
+| Daftar mata kuliah (mahasiswa) | 4 | 8.4 | 0.35 | 4 | 19.1 | 0.41 |
+| Daftar mata kuliah (dosen) | 4 | 5.6 | 0.25 | 4 | 11.5 | 0.29 |
+| Detail mata kuliah (dosen) | 3 | 5.8 | 0.22 | 3 | 10.3 | 0.27 |
 
-Semua halaman berstatus 200 pada pengukuran sebelum dan sesudah. Duplikat query: 0 di semua halaman pada pengukuran sesudah.
+Semua halaman berstatus 200 pada pengukuran terbaru. Duplikat query: 0 di semua halaman.
 
 Catatan membaca tabel:
 
-- **Kolom waktu antar sesi tidak sebanding.** Pengukuran "sebelum" dan "sesudah" dilakukan pada sesi berbeda. Penurunan waktu pada halaman yang jumlah query dan memorinya tidak berubah (misalnya Dashboard mahasiswa 12.4 menjadi 8.2 ms) dianggap noise, bukan perbaikan. Satu-satunya perbandingan waktu yang valid adalah Rekap nilai (dosen), yang diukur berurutan dalam satu sesi (lihat bagian 5).
+- **Kolom waktu antar sesi tidak sebanding.** Pengukuran "sebelum" dan pengukuran terbaru "sesudah" dilakukan pada sesi berbeda. Perbedaan waktu pada tabel ini bukan bukti langsung peningkatan atau regresi; waktu dari CLI juga memiliki variasi. Satu-satunya perbandingan waktu terkontrol yang valid adalah Rekap nilai (dosen), yang diukur berurutan dalam satu sesi pada pengujian sebelumnya (lihat bagian 5).
+- Nilai Rekap nilai (dosen) **42.2 ms** pada kolom "sebelum" berasal dari pengukuran lintas sesi tanggal 3 November. Baseline terkontrol pada bagian 5 adalah **43.2 ms** sebelum perubahan dan **25.0 ms** sesudah perubahan. Pengukuran terbaru pada tabel ini sebesar **40.5 ms** merupakan pengamatan terpisah, bukan pengganti pasangan terkontrol tersebut.
 - **Dashboard diukur dalam keadaan cache hangat.** Skrip menjalankan satu request pemanasan sebelum mengukur, sehingga cache sudah terisi. Pada cache dingin jumlah query lebih tinggi.
 - **Daftar pengumpulan (dosen) naik dari 13 menjadi 16 query.** Penyebabnya pagination: dua daftar (submission dan mahasiswa yang belum mengumpulkan) masing-masing menambah satu query `count(*)`. Jumlah baris yang dimuat kini dibatasi 15 per daftar. Manfaatnya baru terasa pada data yang lebih besar dan belum diukur.
 
@@ -56,7 +62,7 @@ Catatan membaca tabel:
 | 2 | Rekap nilai (admin) | `Grade::count()` menduplikasi hitungan `paginate()`; dua `count(*)` yang sama persis. | 2x `select count(*) from grades` | **Diperbaiki.** Memakai `$grades->total()`. Query 11 menjadi 10, duplikat 1 menjadi 0. |
 | 3 | Dashboard admin | **Bukan N+1** (false positive). Dua query `count(*) ... where role = ?` memakai nilai role berbeda. | Duplikat 1 | **Diperbaiki sebagai optimisasi.** Tiga hitungan user digabung menjadi satu query `groupBy` dan statistik di-cache 10 menit. Query 6 menjadi 3 (cache hangat). |
 | 4 | Rekap nilai (admin) | `order by graded_at` memindai seluruh tabel; kolom `graded_at` tanpa index. | Tabel di bawah | Index dibuat (`grades_graded_at_index`). Pada data uji MySQL tetap memilih scan penuh; bukti pada data besar di bawah. |
-| 5 | Rekap nilai (dosen) | Beban ada di memori dan waktu, bukan jumlah query. | 42.2 ms, 1.24 MB, 8 query; 425 model | **Diperbaiki sebagian.** Waktu turun sekitar 42%, memori sekitar 10%, query tetap 8 (lihat bagian 5). |
+| 5 | Rekap nilai (dosen) | Beban ada di memori dan waktu, bukan jumlah query. | 42.2 ms pada pengukuran lintas sesi; baseline terkontrol 43.2 ms, 1.24 MB, 8 query; 425 model | **Diperbaiki sebagian.** Pada pengukuran terkontrol, waktu turun sekitar 42% menjadi 25.0 ms, memori sekitar 10%, query tetap 8 (lihat bagian 5). |
 | 6 | Halaman mahasiswa | Tidak ditemukan N+1. | Duplikat 0 di semua halaman mahasiswa | Tidak perlu perbaikan |
 
 ### Bukti EXPLAIN
@@ -147,7 +153,7 @@ Catatan: angka dashboard di bagian 2 diukur dalam keadaan cache hangat.
 
 ## 7. Ringkasan sesudah optimisasi
 
-- **Rekap nilai (dosen)** setelah optimisasi: 8 query, 25,0 ms, 1,11 MB (sebelumnya 8 query, 43,2 ms, 1,24 MB). Hasil perhitungan identik (17 mata kuliah dari 5 dosen).
+- **Rekap nilai (dosen), pengukuran terkontrol sebelumnya:** 8 query, 25,0 ms, 1,11 MB (baseline 8 query, 43,2 ms, 1,24 MB). Hasil perhitungan identik (17 mata kuliah dari 5 dosen). Pengukuran terbaru pada bagian 2 mencatat 8 query dan 40,5 ms; waktunya tidak dibandingkan langsung dengan pengukuran terkontrol tersebut.
 - **N+1 yang terbukti dihilangkan:** daftar tugas dosen (4 query `courses` berulang) dan hitungan ganda `count(*)` di rekap nilai admin. Duplikat query pada 14 halaman: 0.
 - **Query berkurang:** Daftar tugas (dosen) 9 menjadi 5, Rekap nilai (admin) 11 menjadi 10, Dashboard dosen 7 menjadi 5 dan Dashboard admin 6 menjadi 3 (dua terakhir dengan cache hangat).
 - **Query bertambah:** Daftar pengumpulan (dosen) 13 menjadi 16, akibat pagination. Imbalannya jumlah baris yang dimuat dibatasi.

@@ -29,7 +29,8 @@
             padding: 2rem;
             display: grid;
             place-items: center;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
             position: relative;
             isolation: isolate;
             color: var(--error-text);

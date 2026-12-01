@@ -12,6 +12,11 @@
 
 Hasil pengujian otomatis:
 - [ ] Pengujian otomatis (`php artisan test`) berhasil dijalankan dan semua lulus (PASS).
+- [ ] Build frontend (`npm run build`) berhasil jika perubahan menyentuh aset atau tampilan.
+
+## 📚 Dokumentasi
+- [ ] Dokumentasi terkait sudah diperbarui, atau perubahan ini tidak memerlukan perubahan dokumentasi.
+- [ ] Perubahan API sudah diselaraskan dengan `docs/api.md`.
 
 ## 🔒 Pemeriksaan Keamanan & Otorisasi (Security & Authorization Checklist)
 <!-- Pastikan aspek keamanan dan pembatasan hak akses sudah terpenuhi -->

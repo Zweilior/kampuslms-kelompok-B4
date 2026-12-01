@@ -672,6 +672,13 @@ curl -s -X PUT http://localhost:8000/api/v1/submissions/1/grade \
 #### 14. Submission
 - Mahasiswa TIDAK dapat mengubah atau menghapus submission sendiri. 
   Untuk submit ulang, hubungi dosen atau admin.
+- Mahasiswa tidak memiliki endpoint khusus untuk mengubah atau menghapus
+  submission.
+- Mahasiswa dapat mengirim ulang melalui `POST /assignments/{id}/submissions`
+  selama submission belum dinilai.
+- Setelah submission dinilai, pengiriman ulang ditolak dengan HTTP 409.
+- Pengiriman ulang yang berhasil mengganti file sebelumnya. File lama
+  dihapus setelah transaksi penyimpanan berhasil.
 
 ---
 
