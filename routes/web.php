@@ -5,14 +5,14 @@ use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseEnrollmentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GradeComponentController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\GradeComponentController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\NotificationController;
 
 Route::get('/', fn () => redirect()->route('login'));
 

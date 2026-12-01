@@ -100,7 +100,7 @@ class AssignmentController extends Controller
         // Pastikan hanya dosen pemilik course yang boleh mengubah.
         if ($assignment->course->lecturer_id !== $user->id) {
             return response()->json([
-                'message' => 'Forbidden. Anda bukan pemilik tugas ini.'
+                'message' => 'Forbidden. Anda bukan pemilik tugas ini.',
             ], 403);
         }
 
@@ -180,6 +180,13 @@ class AssignmentController extends Controller
             (int) $assignment->course->lecturer_id !== (int) $user->id
         ) {
             return $this->forbidden();
+        }
+
+        // Tolak penghapusan jika tugas sudah memiliki submission.
+        if ($assignment->submissions()->exists()) {
+            return response()->json([
+                'message' => 'Tugas tidak dapat dihapus karena sudah memiliki submission.',
+            ], 409);
         }
 
         $assignment->delete();

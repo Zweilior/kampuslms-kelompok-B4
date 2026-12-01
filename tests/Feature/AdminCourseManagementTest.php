@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Assignment;
 use App\Models\Course;
+use App\Models\FinalGrade;
+use App\Models\GradeComponent;
 use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -161,6 +163,85 @@ class AdminCourseManagementTest extends TestCase
         $this->assertDatabaseHas('courses', [
             'id' => $course->id,
         ]);
+    }
+
+    public function test_admin_cannot_delete_a_course_with_enrolled_students(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $dosen = User::factory()->dosen()->create();
+        $mahasiswa = User::factory()->mahasiswa()->create();
+
+        $course = Course::factory()
+            ->for($dosen, 'lecturer')
+            ->create();
+
+        $course->students()->attach($mahasiswa->id, [
+            'enrolled_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.courses.show', $course))
+            ->delete(route('admin.courses.destroy', $course))
+            ->assertRedirect(route('admin.courses.show', $course))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('courses', ['id' => $course->id]);
+        $this->assertDatabaseHas('course_user', [
+            'course_id' => $course->id,
+            'user_id' => $mahasiswa->id,
+        ]);
+    }
+
+    public function test_admin_cannot_delete_a_course_with_grade_components(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $dosen = User::factory()->dosen()->create();
+
+        $course = Course::factory()
+            ->for($dosen, 'lecturer')
+            ->create();
+
+        $component = GradeComponent::create([
+            'course_id' => $course->id,
+            'name' => 'Tugas',
+            'weight' => 30,
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.courses.show', $course))
+            ->delete(route('admin.courses.destroy', $course))
+            ->assertRedirect(route('admin.courses.show', $course))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('courses', ['id' => $course->id]);
+        $this->assertDatabaseHas('grade_components', ['id' => $component->id]);
+    }
+
+    public function test_admin_cannot_delete_a_course_with_final_grades(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $dosen = User::factory()->dosen()->create();
+        $mahasiswa = User::factory()->mahasiswa()->create();
+
+        $course = Course::factory()
+            ->for($dosen, 'lecturer')
+            ->create();
+
+        $finalGrade = FinalGrade::create([
+            'course_id' => $course->id,
+            'user_id' => $mahasiswa->id,
+            'total_score' => 85,
+            'letter_grade' => 'A',
+        ]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.courses.show', $course))
+            ->delete(route('admin.courses.destroy', $course))
+            ->assertRedirect(route('admin.courses.show', $course))
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseHas('courses', ['id' => $course->id]);
+        $this->assertDatabaseHas('final_grades', ['id' => $finalGrade->id]);
     }
 
     public function test_dosen_cannot_access_admin_course_crud_operations(): void

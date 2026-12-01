@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\GradeComponent;
+use App\Models\Submission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
@@ -59,5 +60,36 @@ class ApiLazyLoadingTest extends TestCase
         $this->getJson("/api/v1/grade-components/{$gradeComponent->id}")
             ->assertOk()
             ->assertJsonPath('data.assignments_count', 0);
+    }
+
+    public function test_assignment_with_submissions_cannot_be_deleted_via_api(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $course = Course::factory()->for($lecturer, 'lecturer')->create();
+        $assignment = Assignment::factory()->for($course)->draft()->create();
+        $student = User::factory()->mahasiswa()->create();
+
+        $submission = Submission::factory()
+            ->for($assignment)
+            ->create([
+                'user_id' => $student->id,
+            ]);
+
+        Sanctum::actingAs($lecturer);
+
+        $this->deleteJson("/api/v1/assignments/{$assignment->id}")
+            ->assertStatus(409)
+            ->assertJson([
+                'message' => 'Tugas tidak dapat dihapus karena sudah memiliki submission.',
+            ]);
+
+        $this->assertDatabaseHas('assignments', [
+            'id' => $assignment->id,
+        ]);
+
+        $this->assertDatabaseHas('submissions', [
+            'id' => $submission->id,
+            'assignment_id' => $assignment->id,
+        ]);
     }
 }

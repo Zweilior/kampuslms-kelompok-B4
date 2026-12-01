@@ -13,7 +13,8 @@ Dokumen ini menjelaskan deployment sesuai berkas yang benar-benar dipakai repo:
 | `.dockerignore` | Mencegah `.env`, `vendor`, `node_modules`, dan `public/build` lokal ikut masuk ke image. |
 | `deploy.sh` | Skrip prosedur deploy ulang manual (maintenance, migrasi, cache, `queue:restart`, cek kesehatan). **Tidak dipanggil oleh Dockerfile.** |
 
-Aplikasi menggunakan timezone **WITA (Asia/Makassar / UTC+8)**.
+Konfigurasi timezone aplikasi menggunakan **WIB (Asia/Jakarta / UTC+7)**,
+sesuai ketentuan integrasi Minggu 15.
 
 ---
 
@@ -92,7 +93,7 @@ APP_KEY=base64:APP_KEY_LARAVEL
 APP_DEBUG=false
 APP_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
 
-APP_TIMEZONE=Asia/Makassar
+APP_TIMEZONE=Asia/Jakarta
 
 DB_CONNECTION=mysql
 DB_HOST=${{MySQL.MYSQLHOST}}
@@ -202,7 +203,16 @@ command=php /var/www/html/artisan queue:work --sleep=3 --tries=3 --max-time=3600
 | `--tries=3` | Job dicoba maksimal 3 kali sebelum masuk `failed_jobs`. |
 | `--max-time=3600` | Worker berhenti setelah 1 jam; Supervisor langsung menyalakannya kembali sehingga memori dan kode segar. |
 
-Pengaturan Supervisor yang relevan: `autorestart=true` (proses yang mati dinyalakan ulang), `stopwaitsecs=60` (memberi waktu job yang sedang berjalan selesai sebelum dipaksa berhenti), serta `stopasgroup` dan `killasgroup` agar seluruh proses anak ikut dihentikan.
+Pengaturan Supervisor yang relevan: `autorestart=true` (proses yang mati
+dinyalakan ulang), `stopwaitsecs=120` (memberi waktu worker menyelesaikan
+job saat proses dihentikan), serta `stopasgroup` dan `killasgroup` agar
+seluruh proses anak ikut dihentikan.
+
+Nilai `stopwaitsecs=120` memberikan waktu bagi worker untuk menyelesaikan
+job yang sedang berjalan ketika proses dihentikan. Nilai ini perlu
+disesuaikan dengan durasi maksimum job dan konfigurasi timeout worker.
+Pada konfigurasi ini, `retry_after=90` dan timeout worker menggunakan
+nilai default Laravel, yaitu 60 detik.
 
 ### 7.4 Log
 
@@ -232,10 +242,12 @@ Endpoint kesehatan bawaan Laravel tersedia di `/up` (dikonfigurasi pada `bootstr
 ## 9. Konfigurasi Timezone
 
 ```env
-APP_TIMEZONE=Asia/Makassar
+APP_TIMEZONE=Asia/Jakarta
 ```
 
-`Asia/Makassar` sesuai dengan WITA (UTC+8), sehingga waktu yang disimpan dan ditampilkan aplikasi sesuai waktu lokal.
+Aplikasi menggunakan WIB (UTC+7). Nilai tersebut diterapkan melalui
+config/app.php dengan membaca variabel APP_TIMEZONE dan fallback
+Asia/Jakarta.
 
 ---
 
@@ -302,7 +314,8 @@ Route `/` sebelumnya menampilkan `view('welcome')`.
 
 Waktu aplikasi sebelumnya UTC dan tidak sesuai waktu lokal.
 
-**Solusi:** `APP_TIMEZONE=Asia/Makassar` (WITA, UTC+8).
+**Solusi:** konfigurasi aplikasi Minggu 15 menggunakan
+`APP_TIMEZONE=Asia/Jakarta` (WIB, UTC+7).
 
 ---
 
@@ -933,6 +946,12 @@ Konfigurasi deployment memastikan:
 - Pencegahan akses antar resource dosen berjalan.
 - Pengujian API berhasil.
 - Pengujian authentication dan authorization berhasil.
+
+> **Catatan historis:** Hasil verifikasi deployment pada bagian ini
+> merupakan dokumentasi deployment sebelumnya yang menggunakan WITA
+> (`Asia/Makassar`). Konfigurasi integrasi Minggu 15 di branch ini telah
+> disesuaikan menjadi WIB (`Asia/Jakarta`). Hasil deployment terbaru
+> belum dinyatakan berhasil sebelum diverifikasi kembali di Railway.
 
 ## Hasil Akhir
 

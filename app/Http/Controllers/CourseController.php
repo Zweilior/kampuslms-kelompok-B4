@@ -6,14 +6,14 @@ use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use App\Models\FinalGrade;
+use App\Models\Submission;
 use App\Models\User;
 use App\Support\CourseGradeCalculator;
 use App\Support\GradeScale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
-use App\Models\Submission;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
@@ -48,7 +48,7 @@ class CourseController extends Controller
                 $q->where('code', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%");
                 $q->where('code', 'like', "{$search}%")
-                  ->orWhere('name', 'like', "{$search}%");
+                    ->orWhere('name', 'like', "{$search}%");
             });
         }
 
@@ -230,7 +230,7 @@ class CourseController extends Controller
         $course->load([
             'students' => fn ($query) => $query->orderBy('nim_nip'),
             'assignments.gradeComponent',
-            'assignments.submissions.grade'
+            'assignments.submissions.grade',
         ]);
 
         foreach ($course->students as $student) {
@@ -240,6 +240,7 @@ class CourseController extends Controller
                     'submissions',
                     $assignment->submissions->where('user_id', $student->id)->values()
                 );
+
                 return $studentAssignment;
             });
 
@@ -336,7 +337,21 @@ class CourseController extends Controller
         )->exists();
 
         if ($hasSubmissions) {
-            return back()->with('error', 'Mata kuliah tidak dapat dihapus karena sudah memiliki pengumpulan tugas.');
+            return back()->with(
+                'error',
+                'Mata kuliah tidak dapat dihapus karena sudah memiliki pengumpulan tugas.'
+            );
+        }
+
+        $hasEnrollments = $course->students()->exists();
+        $hasGradeComponents = $course->gradeComponents()->exists();
+        $hasFinalGrades = $course->finalGrades()->exists();
+
+        if ($hasEnrollments || $hasGradeComponents || $hasFinalGrades) {
+            return back()->with(
+                'error',
+                'Mata kuliah tidak dapat dihapus karena masih memiliki mahasiswa terdaftar, komponen penilaian, atau nilai akhir.'
+            );
         }
 
         $paths = $course->materials()->whereNotNull('file_path')->pluck('file_path');
