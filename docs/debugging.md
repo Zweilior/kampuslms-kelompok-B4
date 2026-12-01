@@ -135,6 +135,89 @@ perbaikan API, tetapi berbeda dari masalah lazy loading relasi. Tidak ada
 klaim peningkatan performa dalam persentase karena belum dilakukan pengukuran
 kuantitatif khusus untuk perubahan ini.
 
+## 4. Penghapusan assignment dengan submission belum terlindungi pada API
+
+**Lokasi:**
+- `app/Http/Controllers/Api/V1/AssignmentController.php`
+- `tests/Feature/ApiLazyLoadingTest.php`
+
+### Masalah
+
+Endpoint penghapusan assignment API sebelumnya langsung menjalankan penghapusan tanpa memeriksa apakah assignment sudah memiliki submission.
+
+### Dampak
+
+Penghapusan assignment yang memiliki riwayat pengumpulan dapat gagal akibat foreign key database dan berpotensi menghasilkan HTTP 500.
+
+### Perbaikan
+
+Sebelum penghapusan dilakukan, sistem memeriksa keberadaan submission. Jika sudah ada, API mengembalikan HTTP 409 Conflict dengan pesan bahwa assignment tidak dapat dihapus.
+
+### Pengujian regresi
+
+Pengujian `ApiLazyLoadingTest` memastikan assignment yang memiliki submission ditolak penghapusannya dan data tetap tersedia.
+
+## 5. Penghapusan course belum mempertimbangkan seluruh relasi akademik
+
+**Lokasi:**
+- `app/Http/Controllers/CourseController.php`
+- `tests/Feature/AdminCourseManagementTest.php`
+
+### Masalah
+
+Pemeriksaan penghapusan course sebelumnya hanya mempertimbangkan keberadaan submission. Padahal, course juga dapat memiliki enrollment, komponen penilaian, dan nilai akhir yang masih terhubung melalui foreign key.
+
+### Dampak
+
+Penghapusan course yang masih memiliki relasi tersebut dapat ditolak oleh database dan menghasilkan kegagalan operasi.
+
+### Perbaikan
+
+Sebelum penghapusan, sistem memeriksa:
+- Submission pada seluruh assignment course.
+- Mahasiswa yang masih terdaftar.
+- Komponen penilaian.
+- Nilai akhir mahasiswa.
+
+Jika salah satu masih tersedia, penghapusan ditolak dan pengguna memperoleh pesan yang sesuai. Penghapusan course yang tidak memiliki relasi tersebut tetap dapat dilakukan.
+
+### Pengujian regresi
+
+`AdminCourseManagementTest` memverifikasi bahwa course tidak dapat dihapus ketika masih memiliki enrollment, komponen penilaian, atau nilai akhir.
+
+## 6. Pengiriman submission melalui API belum menggunakan transaksi database
+
+**Lokasi:**
+- `app/Http/Controllers/Api/V1/SubmissionController.php`
+- `tests/Feature/ApiSubmissionTest.php`
+
+### Masalah
+
+Penyimpanan file dan data submission pada implementasi sebelumnya belum dikelola dalam satu alur transaksi database. Kegagalan penyimpanan data dapat meninggalkan file baru yang tidak memiliki record submission.
+
+### Perbaikan
+
+Implementasi diperbaiki dengan:
+- Menyimpan file menggunakan disk `local`.
+- Membungkus perubahan data submission dalam `DB::transaction`.
+- Memeriksa ulang submission dan status penilaian di dalam transaksi.
+- Menghapus file baru jika transaksi gagal.
+- Menghapus file lama setelah transaksi berhasil apabila mahasiswa melakukan pengiriman ulang.
+
+### Pengujian regresi
+
+`ApiSubmissionTest` mencakup pengiriman pertama, pengiriman ulang, penolakan pengiriman ulang setelah dinilai, mahasiswa yang tidak terdaftar, dan assignment berstatus draft.
+
+Catatan: pengujian yang tersedia belum secara khusus mensimulasikan kegagalan database di tengah transaksi untuk membuktikan jalur pembersihan file baru.
+
+## Ringkasan Temuan Minggu 15
+
+| No. | Temuan | Perbaikan / Bukti |
+|---|---|---|
+| 4 | Assignment dengan submission dapat gagal saat dihapus melalui API | Pemeriksaan submission dan respons HTTP 409 |
+| 5 | Penghapusan course belum memeriksa seluruh relasi akademik | Pemeriksaan submission, enrollment, komponen penilaian, dan nilai akhir |
+| 6 | Penyimpanan submission API belum menggunakan transaksi | `DB::transaction`, pengelolaan file, dan pengujian API submission |
+
 ---
 
 ## Ringkasan

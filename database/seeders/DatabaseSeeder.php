@@ -11,11 +11,12 @@ use App\Models\Material;
 use App\Models\Submission;
 use App\Models\User;
 use App\Support\GradeScale;
+use Faker\Factory;
+use Faker\Generator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
-use Faker\Generator;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
     public function __construct()
     {
-        $this->faker = \Faker\Factory::create();
+        $this->faker = Factory::create();
     }
 
     private const FIXED_COURSES = [
@@ -111,6 +112,7 @@ class DatabaseSeeder extends Seeder
     ];
 
     private const STUDENTS_PER_COURSE = 15;
+
     private const MATERIAL_TEMPLATES = [
         ['Pengantar dan Kontrak Perkuliahan', 'file', 'pdf', 'application/pdf'],
         ['Konsep Dasar', 'file', 'pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'],
@@ -120,7 +122,9 @@ class DatabaseSeeder extends Seeder
     ];
 
     private int $totalSubmissions = 0;
+
     private int $totalGrades = 0;
+
     private int $totalMaterials = 0;
 
     public function run(): void
@@ -211,7 +215,7 @@ class DatabaseSeeder extends Seeder
 
         // Mengambil password dari config, bukan hardcode lagi
         $user->forceFill($attributes + [
-            'password' => config('auth.demo_password'), 
+            'password' => config('auth.demo_password'),
             'email_verified_at' => now(),
         ])->save();
 
@@ -312,7 +316,7 @@ class DatabaseSeeder extends Seeder
                 $material->update([
                     'file_size' => Storage::disk('local')->size($material->file_path),
                 ]);
-            }            
+            }
 
             $this->totalMaterials++;
         }
@@ -374,7 +378,6 @@ class DatabaseSeeder extends Seeder
         Storage::disk('local')->put($path, $content);
     }
 
-
     private function createSubmissionsAndGrades(
         Course $course,
         User $lecturer,
@@ -423,12 +426,15 @@ class DatabaseSeeder extends Seeder
                 ? $assignment->due_at->copy()->addDays($this->faker->numberBetween(1, 2))
                 : $assignment->due_at->copy()->subDays($this->faker->numberBetween(1, 5));
         } else {
-            // deadline belum lewat -> dikumpulkan beberapa jam/hari lalu
+            // Deadline belum lewat -> dikumpulkan beberapa jam/hari lalu
             $late = false;
             $submittedAt = now()->subHours($this->faker->numberBetween(2, 72));
         }
 
-        $submittedAt->setTime($this->faker->numberBetween(7, 22), $this->faker->numberBetween(0, 59));
+        $submittedAt->setTime(
+            $this->faker->numberBetween(7, 22),
+            $this->faker->numberBetween(0, 59)
+        );
 
         if ($submittedAt->isFuture()) {
             $submittedAt = now()->subHour();
@@ -436,7 +442,7 @@ class DatabaseSeeder extends Seeder
 
         $this->totalSubmissions++;
 
-        return Submission::updateOrCreate(
+        $submission = Submission::updateOrCreate(
             [
                 'assignment_id' => $assignment->id,
                 'user_id' => $student->id,
@@ -444,13 +450,15 @@ class DatabaseSeeder extends Seeder
             [
                 'file_path' => 'submissions/'.$assignment->id.'-'.$student->id.'.pdf',
                 'original_name' => 'tugas-'.$assignment->id.'-'.$student->id.'.pdf',
-                'file_size' => $this->faker->numberBetween(100_000, 5_000_000),
+                'file_size' => 0,
                 'note' => $this->faker->optional(0.4)->sentence(),
                 'submitted_at' => $submittedAt,
                 'is_late' => $late,
             ]
         );
+
         $this->putDummyFile($submission->file_path, $submission->original_name);
+
         $submission->update([
             'file_size' => Storage::disk('local')->size($submission->file_path),
         ]);
@@ -557,5 +565,4 @@ class DatabaseSeeder extends Seeder
             );
         }
     }
-
 }
