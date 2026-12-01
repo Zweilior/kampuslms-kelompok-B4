@@ -1,11 +1,13 @@
 # Laporan Akhir Proyek Pemrograman Web: EduSpace (KampusLMS — Kelompok B4)
 
-**Mata Kuliah:** Pemrograman Web (Semester Ganjil 2026/2027)  
-**Program Studi:** Sistem Informasi — Institut Teknologi Kalimantan  
-**Kelompok:** B4  
-**Tanggal Finalisasi:** 1 Desember 2026  
-**Repositori GitHub:** [https://github.com/Zweilior/kampuslms-kelompok-B4](https://github.com/Zweilior/kampuslms-kelompok-B4)  
-**URL Aplikasi Produksi:** [https://kampuslms-kelompok-b4-production-1947.up.railway.app](https://kampuslms-kelompok-b4-production-1947.up.railway.app)
+| Informasi | Keterangan |
+| --- | --- |
+| Mata Kuliah | Pemrograman Web (Semester Ganjil 2026/2027) |
+| Program Studi | Sistem Informasi — Institut Teknologi Kalimantan |
+| Kelompok | B4 |
+| Tanggal Finalisasi | 1 Desember 2026 |
+| Repositori GitHub | [kampuslms-kelompok-B4](https://github.com/Zweilior/kampuslms-kelompok-B4) |
+| URL Aplikasi Produksi | [Aplikasi EduSpace](https://kampuslms-kelompok-b4-production-1947.up.railway.app) |
 
 **Anggota Kelompok B4:**
 1. **Laudya Aprilia Khoirum** — NIM 10241038

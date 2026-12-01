@@ -670,7 +670,7 @@ curl -s -X PUT http://localhost:8000/api/v1/submissions/1/grade \
   ```
 
 #### 14. Submission
-- Mahasiswa TIDAK dapat mengubah atau menghapus submission sendiri. 
+- Mahasiswa TIDAK dapat mengubah atau menghapus submission sendiri.
   Untuk submit ulang, hubungi dosen atau admin.
 - Mahasiswa tidak memiliki endpoint khusus untuk mengubah atau menghapus
   submission.

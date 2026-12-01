@@ -1,10 +1,12 @@
 # Dokumentasi CI dan Integrasi Test (GitHub Actions)
 
-**Proyek:** KampusLMS / EduSpace (Kelompok B4)  
-**Komponen:** Continuous Integration (CI) & Automated Testing  
-**Verifikasi lokal:** 1 Desember 2026  
-**Run GitHub Actions terakhir yang diperiksa:** [#185 — 1 Desember 2026 (`main`, `9b8c65f`)](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/runs/46648346200)  
-**Status run tersebut:** ![CI](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/workflows/ci.yml/badge.svg) **SUCCESS**
+**Proyek:** KampusLMS / EduSpace (Kelompok B4)
+
+**Komponen:** Continuous Integration (CI) & Automated Testing
+
+- **Verifikasi lokal:** 1 Desember 2026
+- **Run GitHub Actions terakhir yang diperiksa:** [#185 — 1 Desember 2026 (`main`, `9b8c65f`)](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/runs/46648346200)
+- **Status run tersebut:** ![CI](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/workflows/ci.yml/badge.svg) **SUCCESS**
 
 ---
 
