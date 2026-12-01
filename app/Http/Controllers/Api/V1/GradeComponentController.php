@@ -137,6 +137,11 @@ class GradeComponentController extends Controller
         ) {
             return $this->forbidden();
         }
+        if (! $request->hasAny(['name', 'weight'])) {
+            return response()->json([
+                'message' => 'Minimal satu data harus diisi untuk memperbarui komponen penilaian.',
+            ], 422);
+        }
 
         $validated = $request->validate([
             'name' => [
