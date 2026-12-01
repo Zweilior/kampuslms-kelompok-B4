@@ -2,8 +2,10 @@
 
 **Proyek:** KampusLMS / EduSpace (Kelompok B4)  
 **Komponen:** Continuous Integration (CI) & Automated Testing  
-**Tanggal Verifikasi:** 23 November 2026  
-**Status Pipeline:** ![CI](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/workflows/ci.yml/badge.svg) **PASSING**
+**Verifikasi lokal:** 1 Desember 2026
+
+**Run GitHub Actions terakhir yang diperiksa:** [#174 — 23 November 2026](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/runs/45192170409)
+**Status run tersebut:** ![CI](https://github.com/Zweilior/kampuslms-kelompok-B4/actions/workflows/ci.yml/badge.svg) **SUCCESS**
 
 ---
 
@@ -107,23 +109,19 @@ Konfigurasi CI **sama sekali tidak bergantung pada data seeder lokal (`db:seed`)
 
 ---
 
-## 3. Cakupan Pengujian Seluruh Anggota (Pasca-Merge PR)
+## 3. Hasil Pengujian dan Cakupan
 
-Setelah semua Pull Request dari seluruh anggota kelompok digabungkan (*merged*) ke branch utama, seluruh test suite baru ikut terdeteksi dan dieksekusi secara otomatis oleh CI.
+Run terakhir yang diperiksa adalah workflow `CI` run **#174** pada branch `main`, commit `80108130cdc65691e49ca0ffe94aa795d2d596d5`. Job `tests` dan seluruh langkahnya berstatus sukses. Log run dan eksekusi lokal pada commit yang sama mencatat **164 test lulus (926 assertion)**. Hasil ini adalah snapshot revisi tersebut; periksa badge dan tab Actions untuk status yang lebih baru.
 
-### Hasil Pengujian Aktual:
-```text
-  Tests:    141 passed (819 assertions)
-  Duration: 117.87s
-```
+| Area cakupan yang terlihat pada test suite | Contoh skenario |
+| --- | --- |
+| Autentikasi dan akses peran | Login, dashboard, policy, dan pembatasan akses admin/dosen/mahasiswa. |
+| Mata kuliah dan enrollment | Manajemen course, pendaftaran, dan pembatasan enrollment. |
+| Tugas, pengumpulan, dan nilai | Validasi tugas, aturan tenggat, submission, unduhan privat, dan penilaian. |
+| API dan notifikasi | Akses API, lazy loading resource, alur notifikasi, dan kepemilikan notifikasi. |
+| Berkas dan tampilan | Validasi tipe/ukuran unggahan, pembersihan file, halaman error, serta tampilan informasi. |
 
-### Rincian Kontribusi Test per Anggota:
-| Anggota | Modul / Fitur | Test Suite Terkait | Skenario Pengujian Baru |
-| :--- | :--- | :--- | :--- |
-| **Laudya Aprilia** | Manajemen Pendaftaran Mahasiswa | `DosenCourseEnrollmentTest` | • Paginasi daftar mahasiswa terdaftar & belum terdaftar.<br>• Proteksi pencegahan penghapusan pendaftaran mahasiswa yang sudah memiliki riwayat tugas. |
-| **Marchelino S. K.** | Keamanan & Transaksi Pengumpulan Tugas | `MahasiswaCourseSubmissionsTest`, `MaterialDownloadTest` | • Validasi scoped binding antara URL mata kuliah dan tugas.<br>• Pembungkusan transaksi database (`DB::transaction`) saat upload berkas.<br>• Akses privat berkas materi & submission. |
-| **M. Arif Saputra** | Batas Beban & Pengamanan Enrollment | `AdminCourseEnrollmentTest`, `DosenCourseEnrollmentTest` | • Validasi penolakan request pendaftaran lebih dari 50 mahasiswa sekaligus (`max:50`).<br>• Keamanan otorisasi role Admin & Dosen pengampu. |
-| **M. Irsyad Fiqi F.** | Optimasi Notifikasi & Alur CI | `NotificationWebTest`, `GradeNotificationFlowTest` | • Eliminasi query database fallback pada URL resolver notifikasi.<br>• Polling hitungan notifikasi belum dibaca bebas dari query N+1.<br>• Alur pengiriman event notifikasi nilai & tugas baru. |
+Tabel ini merangkum cakupan test, bukan atribusi penulis test per anggota. Pembagian kontribusi anggota ada di [laporan akhir](laporan-akhir.md) dan didasarkan pada riwayat serta artefak yang ditinjau.
 
 ---
 
@@ -148,7 +146,7 @@ Dalam lingkungan CI (Linux/Ubuntu Runner), terdapat beberapa perbedaan kritis di
 ### A. Menjalankan di Komputer Lokal
 
 ```bash
-# Menjalankan seluruh test suite (141 tests)
+# Menjalankan seluruh test suite (164 tests pada revisi yang diverifikasi)
 php artisan test
 
 # Menjalankan pengujian grup tertentu (Unit / Feature)
@@ -169,7 +167,7 @@ php artisan test --profile
    - Setiap kali membuat Pull Request baru ke branch `main`, GitHub Actions akan otomatis memicu workflow `CI`.
    - Scroll ke bagian bawah halaman PR di GitHub pada kotak **Checks**:
      - Ikon **kuning berputar**: Pipeline CI sedang berjalan.
-     - Ikon **centang hijau**: Seluruh 141 pengujian berhasil lulus (*All checks have passed*).
+     - Ikon **centang hijau**: seluruh test pada revisi tersebut lulus (*All checks have passed*).
      - Ikon **silang merah**: Ada pengujian yang gagal (klik **Details** untuk melihat error log).
 2. **Memeriksa Riwayat Pipeline di Tab Actions:**
    - Buka repositori di browser: `https://github.com/Zweilior/kampuslms-kelompok-B4/actions`
