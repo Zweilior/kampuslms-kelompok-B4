@@ -173,8 +173,7 @@
                     x-transition:leave-start="developer-info-leave-start"
                     x-transition:leave-end="developer-info-leave-end"
                     @click.self="closeMember()"
-                    role="dialog"
-                    aria-modal="true"
+                    role="region"
                     aria-labelledby="developer-info-heading-{{ $index }}">
                     <div class="developer-info__panel">
                         <div class="developer-info__topline">

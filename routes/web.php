@@ -5,21 +5,21 @@ use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseEnrollmentController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GradeComponentController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\GradeComponentController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\NotificationController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
 Route::get('/tentang', fn () => view('tentang'))->name('tentang');
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::get('forgot-password', [LoginController::class, 'showForgotPasswordForm'])->name('password.request');
 Route::post('forgot-password', [LoginController::class, 'sendResetLinkEmail'])->name('password.email');
 Route::get('reset-password/{token}', [LoginController::class, 'showResetForm'])->name('password.reset');
