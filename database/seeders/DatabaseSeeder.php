@@ -436,7 +436,7 @@ class DatabaseSeeder extends Seeder
 
         $this->totalSubmissions++;
 
-        return Submission::updateOrCreate(
+        $submission = Submission::updateOrCreate(
             [
                 'assignment_id' => $assignment->id,
                 'user_id' => $student->id,
@@ -450,6 +450,7 @@ class DatabaseSeeder extends Seeder
                 'is_late' => $late,
             ]
         );
+
         $this->putDummyFile($submission->file_path, $submission->original_name);
         $submission->update([
             'file_size' => Storage::disk('local')->size($submission->file_path),
