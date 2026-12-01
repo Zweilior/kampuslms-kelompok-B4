@@ -144,6 +144,28 @@ Perubahan integrasi Minggu 15 yang ikut terkunci oleh pengujian meliputi:
 
 ---
 
+### Hasil Verifikasi Lokal Minggu 15 — 1 Desember 2026
+
+Pengujian ulang dilakukan setelah perubahan integrasi backend Minggu 15.
+
+```text
+Tests: 173 passed (972 assertions)
+Failures: 0
+```
+
+**Status:** Seluruh test suite lokal berhasil.
+
+Perubahan yang ikut diverifikasi meliputi:
+- Pengamanan penghapusan course dengan relasi akademik.
+- Pengamanan penghapusan assignment yang memiliki submission melalui API.
+- Alur pengiriman dan pengiriman ulang submission melalui API.
+- Penolakan pengiriman ulang setelah submission dinilai.
+- Regresi pada pengujian enrollment, submission, dan notifikasi.
+
+**Batasan verifikasi:** Hasil di atas merupakan hasil pengujian lokal pada branch `feat/week15-integration-arif`, bukan hasil GitHub Actions terbaru. Status CI harus diperiksa kembali setelah branch didorong dan Pull Request dibuat atau diperbarui.
+
+---
+
 ## 4. Penanganan Masalah Khusus CI (*Troubleshooting CI-Only Failures*)
 
 Dalam lingkungan CI (Linux/Ubuntu Runner), terdapat beberapa perbedaan kritis dibandingkan lingkungan lokal (Windows/Laragon) yang telah diantisipasi:
