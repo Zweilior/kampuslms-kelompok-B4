@@ -19,7 +19,7 @@ Route::get('/', fn () => redirect()->route('login'));
 Route::get('/tentang', fn () => view('tentang'))->name('tentang');
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'authenticate']);
+Route::post('/login', [LoginController::class, 'authenticate'])->middleware('throttle:5,1');
 Route::get('forgot-password', [LoginController::class, 'showForgotPasswordForm'])->name('password.request');
 Route::post('forgot-password', [LoginController::class, 'sendResetLinkEmail'])->name('password.email');
 Route::get('reset-password/{token}', [LoginController::class, 'showResetForm'])->name('password.reset');
