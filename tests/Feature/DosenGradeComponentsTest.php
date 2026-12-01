@@ -44,6 +44,10 @@ class DosenGradeComponentsTest extends TestCase
             ->get(route('dosen.courses.grade-components.index', $course))
             ->assertOk()
             ->assertSee('Rubrik Penilaian')
+            ->assertSee('Komponen')
+            ->assertSee('Bobot (%)')
+            ->assertSee('Aksi')
+            ->assertDontSee('<th scope="col">Tugas</th>', false)
             ->assertSee('Ujian Tengah Semester')
             ->assertSee('Tambah Komponen');
 

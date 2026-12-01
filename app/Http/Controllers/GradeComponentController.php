@@ -19,8 +19,7 @@ class GradeComponentController extends Controller
         Gate::authorize('viewAny', [GradeComponent::class, $course]); // BARU (Menggantikan ensureLecturerOwnsCourse)
 
         $gradeComponents = $course->gradeComponents()
-            ->withCount('assignments')
-            ->orderByDesc('created_at')
+            ->orderBy('id')
             ->get();
 
         return view('dosen.grade-components.index', compact('course', 'gradeComponents'));

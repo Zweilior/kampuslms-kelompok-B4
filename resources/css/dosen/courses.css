@@ -363,6 +363,49 @@
     @apply font-bold;
 }
 
+.dosen-enrollments__search {
+    @apply flex items-end gap-[0.8rem] py-[1.1rem] px-[1.35rem] border-b border-b-[color:var(--border-hairline)];
+}
+
+.dosen-enrollments__search-field {
+    @apply flex-1 min-w-0;
+}
+
+.dosen-enrollments__search-field label {
+    @apply block mb-[0.4rem] text-[color:var(--text-primary)] text-[0.78rem] font-[650];
+}
+
+.dosen-enrollments__search-input-wrap {
+    @apply relative flex items-center;
+}
+
+.dosen-enrollments__search-input-wrap > .material-symbols-outlined {
+    @apply absolute left-3 text-[color:var(--text-muted)] text-[1.15rem] pointer-events-none;
+}
+
+.dosen-enrollments__search input {
+    @apply block w-full min-h-11 py-[0.6rem] pr-3 pl-9 border border-[color:var(--border-hairline)] rounded-[0.7rem];
+    @apply bg-[color:var(--bg-base)] text-[color:var(--text-primary)] [font:inherit] text-[0.85rem] outline-none;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dosen-enrollments__search input::placeholder {
+    @apply text-[color:var(--text-muted)];
+}
+
+.dosen-enrollments__search input:focus {
+    @apply border-[color:var(--primary-light)];
+    box-shadow: 0 0 0 3px var(--glow-sage);
+}
+
+.dosen-enrollments__search-actions {
+    @apply flex items-center gap-2;
+}
+
+.dosen-enrollments__pagination {
+    @apply py-1 px-[1.35rem] pb-3;
+}
+
 .dosen-enrollments__form {
     @apply flex;
     @apply items-end;
@@ -613,78 +656,104 @@
 }
 
 .dosen-rubric__table {
-    @apply w-full;
+    @apply w-full block;
     @apply border-collapse;
 }
 
+.dosen-rubric__table thead,
+.dosen-rubric__table tbody,
+.dosen-rubric__table tbody tr,
+.dosen-rubric__table tbody td {
+    @apply block w-full;
+}
+
 .dosen-rubric__table thead {
-    @apply bg-[color:var(--bg-hover)];
+    @apply bg-[color:var(--bg-hover)] border-b border-b-[color:var(--border-hairline)];
+}
+
+.dosen-rubric__head-row {
+    @apply grid grid-cols-[minmax(14rem,1fr)_8.75rem_11.75rem] gap-4 py-3 px-[1.4rem] items-center;
 }
 
 .dosen-rubric__table th {
-    @apply py-3 px-4 text-[color:var(--text-muted)] text-[0.68rem] tracking-[0.06em];
+    @apply p-0 border-b-0 text-[color:var(--text-muted)] text-[0.7rem] tracking-[0.06em];
     @apply font-bold;
     @apply text-left;
     @apply uppercase;
 }
 
+.dosen-rubric__table th.dosen-rubric__col-actions {
+    @apply text-right pr-1;
+}
+
 .dosen-rubric__table td {
-    @apply p-0 border-t border-t-[color:var(--border-hairline)];
+    @apply p-0 border-t border-t-[color:var(--border-hairline)] border-b-0;
+}
+
+.dosen-rubric__table tbody tr:first-child td {
+    @apply border-t-0;
 }
 
 .dosen-rubric__row-form {
     @apply grid;
-    @apply grid-cols-[minmax(12rem,1fr)_7rem_5rem_auto] gap-[0.85rem] py-[0.8rem] px-4;
+    @apply grid-cols-[minmax(14rem,1fr)_8.75rem_11.75rem] gap-4 py-[0.85rem] px-[1.4rem];
     @apply items-center;
+}
+
+.dosen-rubric__name-field {
+    @apply min-w-0;
 }
 
 .dosen-rubric__row-form input,
 .dosen-rubric__create-form input {
     @apply w-full;
-    @apply min-h-[2.55rem] py-[0.55rem] px-[0.7rem] border border-[color:var(--border-hairline)];
-    @apply rounded-[0.65rem] bg-[color:var(--bg-base)] text-[color:var(--text-primary)] [font:inherit];
-    @apply text-[0.82rem];
+    @apply min-h-[2.65rem] py-[0.55rem] px-[0.8rem] border border-[color:var(--border-hairline)];
+    @apply rounded-[0.7rem] bg-[color:var(--bg-base)] text-[color:var(--text-primary)] [font:inherit];
+    @apply text-[0.84rem];
+    transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .dosen-rubric__row-form input:focus,
 .dosen-rubric__create-form input:focus {
-    @apply border-[color:var(--primary)] outline-3 outline-[rgba(139,174,102,0.18)];
+    @apply border-[color:var(--primary)] outline-none;
+    box-shadow: 0 0 0 3px var(--glow-sage);
 }
 
 .dosen-rubric__weight {
-    @apply relative;
+    @apply relative min-w-0;
 }
 
 .dosen-rubric__weight input {
-    @apply pr-[1.8rem];
+    @apply pr-[2rem] text-right font-semibold tabular-nums;
 }
 
 .dosen-rubric__weight span {
     @apply absolute;
-    @apply top-1/2 right-[0.65rem] text-[color:var(--text-muted)] text-[0.78rem];
+    @apply top-1/2 right-[0.75rem] text-[color:var(--text-muted)] text-[0.8rem] font-semibold pointer-events-none;
     transform: translateY(-50%);
-}
-
-.dosen-rubric__assignment-count {
-    @apply text-[color:var(--text-secondary)] text-[0.82rem];
 }
 
 .dosen-rubric__actions {
     @apply flex;
-    @apply items-center;
-    @apply gap-[0.4rem];
+    @apply items-center justify-end;
+    @apply gap-[0.45rem];
 }
 
 .dosen-rubric__button {
     @apply inline-flex;
-    @apply min-h-[2.4rem] gap-[0.35rem] py-[0.45rem] px-[0.7rem] border border-transparent rounded-[0.65rem];
-    @apply [font:inherit] text-[0.75rem];
+    @apply min-h-[2.55rem] gap-[0.35rem] py-[0.45rem] px-[0.8rem] border border-transparent rounded-[0.68rem];
+    @apply [font:inherit] text-[0.76rem];
     @apply items-center;
     @apply justify-center;
     @apply font-bold;
     @apply no-underline;
     @apply whitespace-nowrap;
     @apply cursor-pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.dosen-rubric__button:hover {
+    transform: translateY(-1px);
 }
 
 .dosen-rubric__button .material-symbols-outlined {
@@ -692,11 +761,19 @@
 }
 
 .dosen-rubric__button--save {
-    @apply border-[rgba(139,174,102,0.35)] bg-[rgba(139,174,102,0.1)] text-[color:var(--primary-dark)];
+    @apply border-[rgba(139,174,102,0.4)] bg-[rgba(139,174,102,0.14)] text-[color:var(--primary)];
+}
+
+.dosen-rubric__button--save:hover {
+    @apply border-[color:var(--primary)] bg-[rgba(139,174,102,0.22)];
 }
 
 .dosen-rubric__button--delete {
-    @apply border-[rgba(194,65,59,0.25)] bg-[rgba(194,65,59,0.07)] text-[#c2413b];
+    @apply border-[rgba(220,80,72,0.3)] bg-[rgba(220,80,72,0.09)] text-[#d9534f];
+}
+
+.dosen-rubric__button--delete:hover {
+    @apply border-[rgba(220,80,72,0.5)] bg-[rgba(220,80,72,0.16)];
 }
 
 .dosen-rubric__button--primary {
@@ -771,13 +848,19 @@
         @apply w-full;
     }
 
+    .dosen-enrollments__search,
     .dosen-enrollments__form {
         @apply items-stretch;
         @apply flex-col;
     }
 
-    .dosen-enrollments__form .dosen-course-edit__button {
+    .dosen-enrollments__search-actions {
         @apply w-full;
+    }
+
+    .dosen-enrollments__search-actions .dosen-course-edit__button,
+    .dosen-enrollments__form .dosen-course-edit__button {
+        @apply flex-1 w-full;
     }
 
     .dosen-enrollments__student {
@@ -796,13 +879,21 @@
         @apply text-[1.15rem];
     }
 
+    .dosen-rubric__head-row {
+        @apply hidden;
+    }
+
     .dosen-rubric__row-form {
-        @apply grid-cols-[minmax(8rem,1fr)_6rem_3rem] gap-[0.55rem];
+        @apply grid-cols-[minmax(0,1fr)_7.5rem] gap-3 px-4;
     }
 
     .dosen-rubric__actions {
         @apply col-span-full;
         @apply justify-end;
+    }
+
+    .dosen-rubric__actions .dosen-rubric__button {
+        @apply flex-1;
     }
 
     .dosen-rubric__create-form {
