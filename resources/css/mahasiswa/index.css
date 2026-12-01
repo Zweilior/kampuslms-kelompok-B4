@@ -1121,6 +1121,38 @@
     @apply outline-3 outline-[color:color-mix(in_srgb,var(--primary)_45%,transparent)] outline-offset-3;
 }
 
+@media (prefers-color-scheme: dark) {
+    .mahasiswa-rubric__component-icon,
+    .mahasiswa-rubric__empty > .material-symbols-outlined {
+        background-color: rgba(139, 174, 102, 0.16);
+    }
+
+    .mahasiswa-rubric__weight {
+        border-color: var(--border-hairline);
+        background-color: var(--bg-hover);
+        color: var(--primary);
+    }
+
+    .mahasiswa-rubric__assignment:hover {
+        background-color: var(--bg-hover);
+    }
+
+    .mahasiswa-rubric__status {
+        background-color: var(--bg-hover);
+        color: var(--text-secondary);
+    }
+
+    .mahasiswa-rubric__status--graded {
+        background-color: rgba(139, 174, 102, 0.16);
+        color: var(--primary-light);
+    }
+
+    .mahasiswa-rubric__status--pending {
+        background-color: rgba(201, 151, 63, 0.16);
+        color: #e6c27a;
+    }
+}
+
 @media (max-width: 767px) {
     .mahasiswa-rubric__summary {
         @apply grid-cols-[1fr];

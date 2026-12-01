@@ -48,13 +48,28 @@
             @endif
 
             <form method="GET" action="{{ route('admin.courses.show', $course) }}" class="admin-course-detail__search">
-                <label for="available-student-search">Cari mahasiswa</label>
-                <input id="available-student-search"
-                       type="search"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Nama, NIM, atau email">
-                <button type="submit" class="admin-course-detail__button admin-course-detail__button--primary">Cari</button>
+                <div class="admin-course-detail__search-field">
+                    <label for="available-student-search">Cari mahasiswa</label>
+                    <div class="admin-course-detail__search-input-wrap">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        <input id="available-student-search"
+                               type="search"
+                               name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Nama, NIM, atau email">
+                    </div>
+                </div>
+                <div class="admin-course-detail__search-actions">
+                    <button type="submit" class="admin-course-detail__button admin-course-detail__button--primary">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        Cari
+                    </button>
+                    @if (request()->filled('search'))
+                        <a href="{{ route('admin.courses.show', $course) }}" class="admin-course-detail__button admin-course-detail__button--reset">
+                            Reset
+                        </a>
+                    @endif
+                </div>
             </form>
 
             @if ($availableStudents->isNotEmpty())
@@ -99,7 +114,9 @@
                     {{ $availableStudents->links('vendor.pagination.custom-pagination') }}
                 </div>
             @else
-                <p class="admin-course-detail__empty-note">Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.</p>
+                <p class="admin-course-detail__empty-note">
+                    {{ request()->filled('search') ? 'Tidak ada mahasiswa yang cocok dengan kata kunci pencarian.' : 'Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.' }}
+                </p>
             @endif
 
             @if ($students->isNotEmpty())

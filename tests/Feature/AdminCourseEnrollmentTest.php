@@ -18,14 +18,21 @@ class AdminCourseEnrollmentTest extends TestCase
         $admin = User::factory()->admin()->create();
         $lecturer = User::factory()->dosen()->create();
 
-        Course::factory()->for($lecturer, 'lecturer')->create(['code' => 'SI30000']);
-        Course::factory()->for($lecturer, 'lecturer')->create(['code' => 'SI10000']);
-        Course::factory()->for($lecturer, 'lecturer')->create(['code' => 'SI20000']);
+        Course::factory()->for($lecturer, 'lecturer')->create(['code' => 'SI30000', 'name' => 'Pemrograman Web Lanjut']);
+        Course::factory()->for($lecturer, 'lecturer')->create(['code' => 'SI10000', 'name' => 'Basis Data']);
+        Course::factory()->for($lecturer, 'lecturer')->create(['code' => 'SI20000', 'name' => 'Sistem Informasi']);
 
         $this->actingAs($admin)
             ->get(route('admin.courses.index'))
             ->assertOk()
             ->assertSeeInOrder(['SI10000', 'SI20000', 'SI30000']);
+
+        // Pencarian berdasarkan kata di tengah nama mata kuliah harus tetap ditemukan
+        $this->actingAs($admin)
+            ->get(route('admin.courses.index', ['search' => 'Web']))
+            ->assertOk()
+            ->assertSee('Pemrograman Web Lanjut')
+            ->assertDontSee('Basis Data');
     }
 
     public function test_admin_can_view_course_roster_and_enroll_available_students(): void

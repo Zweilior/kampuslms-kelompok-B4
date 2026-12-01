@@ -40,13 +40,28 @@
                 </div>
             </div>
             <form method="GET" action="{{ route('dosen.courses.enrollments.index', $course) }}" class="dosen-enrollments__search">
-                <label for="available-student-search">Cari mahasiswa</label>
-                <input id="available-student-search"
-                       type="search"
-                       name="search"
-                       value="{{ request('search') }}"
-                       placeholder="Nama, NIM, atau email">
-                <button type="submit" class="dosen-course-edit__button dosen-course-edit__button--primary">Cari</button>
+                <div class="dosen-enrollments__search-field">
+                    <label for="available-student-search">Cari mahasiswa</label>
+                    <div class="dosen-enrollments__search-input-wrap">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        <input id="available-student-search"
+                               type="search"
+                               name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Nama, NIM, atau email">
+                    </div>
+                </div>
+                <div class="dosen-enrollments__search-actions">
+                    <button type="submit" class="dosen-course-edit__button dosen-course-edit__button--primary">
+                        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                        Cari
+                    </button>
+                    @if (request()->filled('search'))
+                        <a href="{{ route('dosen.courses.enrollments.index', $course) }}" class="dosen-course-edit__button">
+                            Reset
+                        </a>
+                    @endif
+                </div>
             </form>
             @if ($availableStudents->isNotEmpty())
                 <form action="{{ route('dosen.courses.enrollments.store', $course) }}" method="POST" class="dosen-enrollments__form"
@@ -97,7 +112,9 @@
                     {{ $availableStudents->links('vendor.pagination.custom-pagination') }}
                 </div>
             @else
-                <p class="dosen-enrollments__empty-option">Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.</p>
+                <p class="dosen-enrollments__empty-option">
+                    {{ request()->filled('search') ? 'Tidak ada mahasiswa yang cocok dengan kata kunci pencarian.' : 'Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.' }}
+                </p>
             @endif
         </section>
 

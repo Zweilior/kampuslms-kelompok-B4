@@ -48,30 +48,30 @@
             <div class="dosen-rubric__table-wrap">
                 <table class="dosen-rubric__table lms-data-table">
                     <thead>
-                        <tr>
+                        <tr class="dosen-rubric__head-row">
                             <th scope="col">Komponen</th>
                             <th scope="col">Bobot (%)</th>
-                            <th scope="col">Tugas</th>
-                            <th scope="col">Aksi</th>
+                            <th scope="col" class="dosen-rubric__col-actions">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($gradeComponents as $component)
                             <tr>
-                                <td colspan="4">
+                                <td colspan="3">
                                     <form action="{{ route('dosen.courses.grade-components.update', [$course, $component]) }}"
                                           method="POST"
                                           class="dosen-rubric__row-form">
                                         @csrf
                                         @method('PUT')
-                                        <label class="sr-only" for="component-name-{{ $component->id }}">Nama komponen</label>
-                                        <input id="component-name-{{ $component->id }}" name="name" type="text" value="{{ $component->name }}" maxlength="255" required>
-                                        <label class="sr-only" for="component-weight-{{ $component->id }}">Bobot dalam persen</label>
+                                        <div class="dosen-rubric__name-field">
+                                            <label class="sr-only" for="component-name-{{ $component->id }}">Nama komponen</label>
+                                            <input id="component-name-{{ $component->id }}" name="name" type="text" value="{{ $component->name }}" maxlength="255" required>
+                                        </div>
                                         <div class="dosen-rubric__weight">
+                                            <label class="sr-only" for="component-weight-{{ $component->id }}">Bobot dalam persen</label>
                                             <input id="component-weight-{{ $component->id }}" name="weight" type="number" value="{{ $component->weight }}" min="0" max="100" step="0.01" required>
                                             <span>%</span>
                                         </div>
-                                        <span class="dosen-rubric__assignment-count">{{ $component->assignments_count }}</span>
                                         <div class="dosen-rubric__actions">
                                             <button type="submit" class="dosen-rubric__button dosen-rubric__button--save">
                                                 <span class="material-symbols-outlined" aria-hidden="true">save</span>
@@ -91,7 +91,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="dosen-rubric__empty">Belum ada komponen rubrik untuk mata kuliah ini.</td>
+                                <td colspan="3" class="dosen-rubric__empty">Belum ada komponen rubrik untuk mata kuliah ini.</td>
                             </tr>
                         @endforelse
                     </tbody>

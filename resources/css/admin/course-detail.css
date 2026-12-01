@@ -598,6 +598,91 @@
     font-size: 0.73rem;
 }
 
+#admin-course-detail .admin-course-detail__search {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 1.1rem 1.25rem 0.9rem;
+    border-bottom: 1px solid var(--border-hairline);
+    background: color-mix(in srgb, var(--bg-hover) 26%, var(--bg-elevated));
+}
+
+#admin-course-detail .admin-course-detail__search-field {
+    min-width: 0;
+    flex: 1;
+}
+
+#admin-course-detail .admin-course-detail__search-field label {
+    display: block;
+    margin-bottom: 0.45rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+#admin-course-detail .admin-course-detail__search-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+#admin-course-detail .admin-course-detail__search-input-wrap > .material-symbols-outlined {
+    position: absolute;
+    left: 0.8rem;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    pointer-events: none;
+}
+
+#admin-course-detail .admin-course-detail__search input {
+    width: 100%;
+    min-height: 2.7rem;
+    padding: 0.6rem 0.85rem 0.6rem 2.35rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.72rem;
+    outline: none;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.84rem;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+#admin-course-detail .admin-course-detail__search input::placeholder {
+    color: var(--text-muted);
+}
+
+#admin-course-detail .admin-course-detail__search input:focus {
+    border-color: var(--primary-light);
+    background: var(--bg-elevated);
+    box-shadow: 0 0 0 3px var(--glow-sage);
+}
+
+#admin-course-detail .admin-course-detail__search-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#admin-course-detail .admin-course-detail__button--reset {
+    min-height: 2.7rem;
+    padding-inline: 0.9rem;
+    border-color: var(--border-hairline);
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+}
+
+#admin-course-detail .admin-course-detail__button--reset:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
+
+#admin-course-detail .admin-course-detail__pagination {
+    padding: 0.25rem 1.25rem 0.65rem;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
 #admin-course-detail .admin-course-detail__enroll-form {
     display: flex;
     align-items: flex-end;
@@ -865,13 +950,20 @@
         padding: 0.95rem;
     }
 
+    #admin-course-detail .admin-course-detail__search,
     #admin-course-detail .admin-course-detail__enroll-form {
         align-items: stretch;
         flex-direction: column;
         padding: 0.95rem;
     }
 
+    #admin-course-detail .admin-course-detail__search-actions {
+        width: 100%;
+    }
+
+    #admin-course-detail .admin-course-detail__search-actions .admin-course-detail__button,
     #admin-course-detail .admin-course-detail__enroll-form .admin-course-detail__button {
+        flex: 1;
         width: 100%;
     }
 

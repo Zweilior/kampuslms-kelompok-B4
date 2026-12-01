@@ -140,8 +140,18 @@
     @apply bg-[color:var(--bg-hover)];
 }
 
+.dosen-rubric__table.lms-data-table th {
+    @apply p-0 border-b-0;
+}
+
 .dosen-rubric__table.lms-data-table td {
     @apply p-0;
+}
+
+@media (max-width: 720px) {
+    .dosen-rubric__table.lms-data-table {
+        @apply min-w-0;
+    }
 }
 
 .dosen-course-detail-page {
