@@ -10,9 +10,9 @@
                     : $assignment->submissions()->where('user_id', auth()->id())->first());
         @endphp
 
-        <a href="{{ route('mahasiswa.courses.assignments.index', $course->id) }}" class="mahasiswa-page__submission-back">
-            <span class="material-symbols-outlined">arrow_back</span>
-            Kembali ke daftar tugas
+        <a href="{{ route('mahasiswa.courses.assignments.index', $course->id) }}" class="mahasiswa-page__back">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke daftar tugas</span>
         </a>
 
         {{-- Notifikasi Di Atas Informasi Tugas Yang Dikumpulkan --}}

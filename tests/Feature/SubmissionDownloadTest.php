@@ -66,6 +66,41 @@ class SubmissionDownloadTest extends TestCase
             ->assertDownload('tugas-mahasiswa.pdf');
     }
 
+    public function test_student_can_preview_own_submission_inline(): void
+    {
+        $response = $this->actingAs($this->student)
+            ->get(route('submissions.preview', $this->submission))
+            ->assertOk();
+
+        $this->assertStringStartsWith(
+            'inline',
+            $response->headers->get('content-disposition')
+        );
+    }
+
+    public function test_student_cannot_preview_another_students_submission(): void
+    {
+        $this->actingAs($this->otherStudent)
+            ->get(route('submissions.preview', $this->submission))
+            ->assertForbidden();
+    }
+
+    public function test_student_submission_page_offers_preview_before_download(): void
+    {
+        $this->actingAs($this->student)
+            ->get(route('mahasiswa.courses.assignments.submissions.index', [
+                $this->course,
+                $this->assignment,
+            ]))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Preview',
+                'Unduh berkas saya',
+            ])
+            ->assertSee(route('submissions.preview', $this->submission))
+            ->assertSee('target="_blank"', false);
+    }
+
     public function test_student_cannot_download_another_students_submission(): void
     {
         $this->actingAs($this->otherStudent)

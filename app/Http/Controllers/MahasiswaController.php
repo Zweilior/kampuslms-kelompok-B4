@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Assignment;
 use App\Models\Course;
 use App\Models\FinalGrade;
-use App\Models\GradeComponent;
+use App\Models\Material;
 use App\Models\Submission;
 use App\Support\CourseGradeCalculator;
 use App\Support\GradeScale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class MahasiswaController extends Controller
 {
@@ -154,9 +155,13 @@ class MahasiswaController extends Controller
                     ->orderBy('due_at'),
             ])
             ->orderBy('id')
-            ->get();
-        $totalWeight = $gradeComponents->sum('weight');
-        $assignmentCount = $gradeComponents->sum(fn (GradeComponent $component) => $component->assignments->count());
+            ->paginate(10)
+            ->withQueryString();
+        $totalWeight = $course->gradeComponents()->sum('weight');
+        $assignmentCount = $course->assignments()
+            ->where('status', 'published')
+            ->whereNotNull('grade_component_id')
+            ->count();
 
         return view('mahasiswa.grades.rubric', compact(
             'course',
@@ -196,6 +201,26 @@ class MahasiswaController extends Controller
             'course',
             'materials'
         ));
+    }
+
+    public function previewMaterial(Course $course, Material $material)
+    {
+        Gate::authorize('view', $material);
+
+        abort_unless(
+            $material->type === 'file'
+                && $material->mime_type === 'application/pdf'
+                && $material->file_path
+                && Storage::disk('local')->exists($material->file_path),
+            404
+        );
+
+        return Storage::disk('local')->response(
+            $material->file_path,
+            $material->original_name ?: basename($material->file_path),
+            ['Content-Type' => 'application/pdf'],
+            'inline'
+        );
     }
 
     public function submissions(Course $course, Assignment $assignment)

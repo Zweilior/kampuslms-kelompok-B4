@@ -41,6 +41,7 @@ class MahasiswaAccessTest extends TestCase
             'course_id' => $this->course->id,
             'created_by' => $lecturer->id,
             'status' => 'published',
+            'instructions' => 'Selesaikan latihan dan kumpulkan jawabannya.',
         ]);
         $this->draft = Assignment::factory()->create([
             'course_id' => $this->course->id,
@@ -110,6 +111,8 @@ class MahasiswaAccessTest extends TestCase
             ->get(route('mahasiswa.courses.assignments.index', $this->course))
             ->assertOk()
             ->assertSee($this->published->title)
+            ->assertDontSee('Pratinjau instruksi tugas')
+            ->assertDontSee($this->published->instructions)
             ->assertDontSee($this->draft->instructions);
     }
 

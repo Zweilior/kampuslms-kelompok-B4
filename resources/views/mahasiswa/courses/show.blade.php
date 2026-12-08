@@ -2,13 +2,15 @@
 
 @section('content')
     <div class="mahasiswa-page mahasiswa-page--course-detail">
+        <a href="{{ route('mahasiswa.courses.index') }}" class="mahasiswa-page__back">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Daftar mata kuliah</span>
+        </a>
+
         <header class="mahasiswa-page__header lms-page-header">
             <div class="mahasiswa-page__header-copy">
-                <a href="{{ route('mahasiswa.courses.index') }}" class="mahasiswa-page__back">
-                    <span class="material-symbols-outlined">arrow_back</span>
-                    Daftar mata kuliah
-                </a>
                 <h1 class="mahasiswa-page__title">{{ $course->name }}</h1>
+                <p class="mahasiswa-page__course-description">{{ $course->description }}</p>
                 <div class="mahasiswa-page__pills mahasiswa-page__course-meta">
                     <span class="mahasiswa-page__pill mahasiswa-page__pill--code">{{ $course->code }}</span>
                     <span class="mahasiswa-page__pill">{{ $course->sks }} SKS</span>

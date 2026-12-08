@@ -2,12 +2,13 @@
 
 @section('content')
     <div class="mahasiswa-page mahasiswa-page--submissions">
+        <a href="{{ route('mahasiswa.courses.assignments.index', $course->id) }}" class="mahasiswa-page__back">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke daftar tugas</span>
+        </a>
+
         <header class="mahasiswa-page__header lms-page-header">
             <div class="mahasiswa-page__header-copy">
-                <a href="{{ route('mahasiswa.courses.assignments.index', $course->id) }}" class="mahasiswa-page__back">
-                    <span class="material-symbols-outlined">arrow_back</span>
-                    Kembali ke daftar tugas
-                </a>
                 <h1 class="mahasiswa-page__title">Status Pengumpulan & Nilai</h1>
                 <p class="mahasiswa-page__description">{{ $assignment->title }} · {{ $course->name }}</p>
             </div>
@@ -128,6 +129,13 @@
                             </td>
                             <td class="text-right">
                                 <div class="inline-flex flex-wrap items-center justify-end gap-2">
+                                    <a href="{{ route('submissions.preview', $submission) }}"
+                                       target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-1.5 font-label-sm text-xs text-on-surface hover:text-primary transition-colors"
+                                       title="Pratinjau berkas yang dikumpulkan">
+                                        <span class="material-symbols-outlined text-sm">visibility</span>
+                                        Preview
+                                    </a>
                                     <a href="{{ route('submissions.download', $submission) }}"
                                        class="inline-flex items-center gap-1 rounded-lg bg-surface-container-high px-3 py-1.5 font-label-sm text-xs text-on-surface hover:text-primary transition-colors"
                                        title="Unduh berkas saya">

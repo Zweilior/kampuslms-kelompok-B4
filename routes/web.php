@@ -58,6 +58,9 @@ Route::get('/courses/{course}/materials/{material}/download', [MaterialControlle
 Route::get('/submissions/{submission}/download', [SubmissionController::class, 'download'])
     ->middleware('auth')
     ->name('submissions.download');
+Route::get('/submissions/{submission}/preview', [SubmissionController::class, 'preview'])
+    ->middleware('auth')
+    ->name('submissions.preview');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'adminDashboard'])->name('dashboard');
@@ -143,6 +146,8 @@ Route::prefix('mahasiswa')->name('mahasiswa.')->middleware(['auth', 'role:mahasi
         ->name('courses.grades.legacy');
     Route::get('/courses/{course}/assignments', [MahasiswaController::class, 'assignments'])->name('courses.assignments.index');
     Route::get('/courses/{course}/materials', [MahasiswaController::class, 'materials'])->name('courses.materials.index');
+    Route::get('/courses/{course}/materials/{material}/preview', [MahasiswaController::class, 'previewMaterial'])
+        ->name('courses.materials.preview');
     Route::get('/courses/{course}/assignments/{assignment}/submissions', [MahasiswaController::class, 'submissions'])->name('courses.assignments.submissions.index');
     Route::get('/courses/{course}/assignments/{assignment}/submissions/create', [MahasiswaController::class, 'createSubmission'])->name('courses.assignments.submissions.create');
     Route::post('/courses/{course}/assignments/{assignment}/submissions', [SubmissionController::class, 'store'])->name('courses.assignments.submissions.store');
