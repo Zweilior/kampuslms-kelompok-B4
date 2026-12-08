@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Masuk - EduSpace</title>
 
     {{-- Fonts --}}
@@ -22,7 +23,7 @@
     @vite('resources/css/auth/login.css')
 
 </head>
-<body class="font-sans antialiased bg-surface text-on-surface">
+<body class="font-body-md text-body-md antialiased bg-surface text-on-surface">
 
     <div class="auth-shell min-h-screen">
 
@@ -146,7 +147,7 @@
                                 value="{{ old('identity') }}"
                                 placeholder="10241000 atau nama@kampuslms.test"
                                 required autofocus autocomplete="username"
-                                class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest py-3 pl-12 pr-4 text-sm text-on-surface outline-none transition-all placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                                class="auth-field-input w-full rounded-xl border border-outline-variant bg-surface-container-lowest py-3 pl-12 pr-4 text-sm text-on-surface outline-none transition-all placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20" />
                         </div>
                         @error('identity')
                             <p class="mt-2 text-xs text-error flex items-center gap-1">
@@ -174,7 +175,7 @@
                                 name="password"
                                 placeholder="Masukkan kata sandi"
                                 required autocomplete="current-password"
-                                class="w-full rounded-xl border border-outline-variant bg-surface-container-lowest py-3 pl-12 pr-12 text-sm text-on-surface outline-none transition-all placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                                class="auth-field-input w-full rounded-xl border border-outline-variant bg-surface-container-lowest py-3 pl-12 pr-12 text-sm text-on-surface outline-none transition-all placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20" />
                             <button
                                 type="button"
                                 @click="show = !show"
