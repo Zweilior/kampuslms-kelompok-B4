@@ -47,6 +47,16 @@
     transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
 }
 
+.auth-form-content .auth-field-input {
+    background-color: var(--bg-elevated);
+    border-color: var(--border-hairline);
+    color: var(--text-primary);
+}
+
+.auth-form-content .auth-field-input::placeholder {
+    color: var(--text-muted);
+}
+
 .auth-field-icon,
 .auth-field-action {
     position: absolute;
@@ -71,6 +81,10 @@
 
 .auth-form-content input:focus {
     background-color: rgba(255, 255, 255, 0.06);
+}
+
+.auth-form-content .auth-field-input:focus {
+    border-color: var(--primary);
 }
 
 .auth-form-content button[type="submit"] {
