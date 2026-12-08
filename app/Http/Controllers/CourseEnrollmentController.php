@@ -55,24 +55,32 @@ class CourseEnrollmentController extends Controller
     {
         Gate::authorize('manageEnrollment', $course);
 
-        $students = $course->students()
-            ->where('users.role', 'mahasiswa')
+        $search = trim((string) $request->input('search', ''));
+        $filterStudentsBySearch = static function ($query) use ($search) {
+            if ($search !== '') {
+                $query->where(function ($query) use ($search) {
+                    $query->where('users.name', 'like', "%{$search}%")
+                        ->orWhere('users.nim_nip', 'like', "%{$search}%")
+                        ->orWhere('users.email', 'like', "%{$search}%");
+                });
+            }
+
+            return $query;
+        };
+
+        $enrolledStudentsQuery = $course->students()
+            ->where('users.role', 'mahasiswa');
+        $students = (clone $enrolledStudentsQuery)
+            ->orderBy('users.name')
+            ->get(['users.*']);
+        $enrolledStudents = $filterStudentsBySearch(clone $enrolledStudentsQuery)
             ->orderBy('users.name')
             ->get(['users.*']);
         $availableStudentsQuery = User::query()
             ->where('role', 'mahasiswa')
             ->whereDoesntHave('courses', fn ($query) => $query->where('courses.id', $course->id));
 
-        if ($request->filled('search')) {
-            $search = trim((string) $request->input('search'));
-            $availableStudentsQuery->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('nim_nip', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
-        $availableStudents = $availableStudentsQuery
+        $availableStudents = $filterStudentsBySearch($availableStudentsQuery)
             ->orderBy('name')
             ->paginate(50)
             ->withQueryString();
@@ -80,7 +88,9 @@ class CourseEnrollmentController extends Controller
         return view('dosen.courses.enrollments', compact(
             'course',
             'students',
-            'availableStudents'
+            'enrolledStudents',
+            'availableStudents',
+            'search'
         ));
     }
 

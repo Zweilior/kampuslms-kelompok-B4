@@ -47,7 +47,8 @@
                         <input id="available-student-search"
                                type="search"
                                name="search"
-                               value="{{ request('search') }}"
+                               value="{{ $search }}"
+                               x-on:input="$event.target.value === '' && new URLSearchParams(window.location.search).has('search') && window.location.assign($event.target.form.action)"
                                placeholder="Nama, NIM, atau email">
                     </div>
                 </div>
@@ -56,11 +57,6 @@
                         <span class="material-symbols-outlined" aria-hidden="true">search</span>
                         Cari
                     </button>
-                    @if (request()->filled('search'))
-                        <a href="{{ route('dosen.courses.enrollments.index', $course) }}" class="dosen-course-edit__button">
-                            Reset
-                        </a>
-                    @endif
                 </div>
             </form>
             @if ($availableStudents->isNotEmpty())
@@ -113,7 +109,7 @@
                 </div>
             @else
                 <p class="dosen-enrollments__empty-option">
-                    {{ request()->filled('search') ? 'Tidak ada mahasiswa yang cocok dengan kata kunci pencarian.' : 'Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.' }}
+                    {{ $search !== '' ? 'Tidak ada mahasiswa yang dapat ditambahkan dengan kata kunci pencarian.' : 'Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.' }}
                 </p>
             @endif
         </section>
@@ -127,9 +123,9 @@
                 <span class="dosen-enrollments__count">{{ $students->count() }} mahasiswa</span>
             </div>
 
-            @if ($students->isNotEmpty())
+            @if ($enrolledStudents->isNotEmpty())
                 <div class="dosen-enrollments__list">
-                    @foreach ($students as $student)
+                    @foreach ($enrolledStudents as $student)
                         <article class="dosen-enrollments__student">
                             <span class="dosen-enrollments__avatar material-symbols-outlined" aria-hidden="true">person</span>
                             <div class="dosen-enrollments__identity">
@@ -154,7 +150,7 @@
             @else
                 <div class="dosen-enrollments__empty">
                     <span class="material-symbols-outlined" aria-hidden="true">group_off</span>
-                    <p>Belum ada mahasiswa terdaftar di mata kuliah ini.</p>
+                    <p>{{ $search !== '' ? 'Tidak ada mahasiswa terdaftar yang cocok dengan kata kunci pencarian.' : 'Belum ada mahasiswa terdaftar di mata kuliah ini.' }}</p>
                 </div>
             @endif
         </section>

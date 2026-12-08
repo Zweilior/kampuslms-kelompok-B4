@@ -87,6 +87,35 @@ class AdminCourseEnrollmentTest extends TestCase
         ]);
     }
 
+    public function test_admin_course_search_filters_roster_without_hiding_students_from_grade_data(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $lecturer = User::factory()->dosen()->create();
+        $course = Course::factory()->for($lecturer, 'lecturer')->create();
+        $matchingStudent = User::factory()->mahasiswa()->create([
+            'name' => 'Andi Pratama',
+        ]);
+        $otherStudent = User::factory()->mahasiswa()->create([
+            'name' => 'Budi Santoso',
+        ]);
+        $course->students()->attach([
+            $matchingStudent->id => ['enrolled_at' => now()],
+            $otherStudent->id => ['enrolled_at' => now()],
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.courses.show', [$course, 'search' => 'andi']))
+            ->assertOk()
+            ->assertSee('Tidak ada mahasiswa yang dapat ditambahkan dengan kata kunci pencarian.');
+
+        $this->assertSame(
+            [$matchingStudent->id],
+            $response->viewData('enrolledStudents')->modelKeys()
+        );
+        $this->assertCount(2, $response->viewData('students'));
+        $this->assertCount(0, $response->viewData('availableStudents'));
+    }
+
     public function test_admin_course_detail_tables_are_sorted_alphabetically(): void
     {
         $admin = User::factory()->admin()->create();

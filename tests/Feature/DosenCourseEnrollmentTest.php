@@ -31,6 +31,34 @@ class DosenCourseEnrollmentTest extends TestCase
             ->assertSee('1 mahasiswa');
     }
 
+    public function test_search_filters_enrolled_roster_without_changing_total_count(): void
+    {
+        $lecturer = User::factory()->dosen()->create();
+        $course = Course::factory()->for($lecturer, 'lecturer')->create();
+        $matchingStudent = User::factory()->mahasiswa()->create([
+            'name' => 'Andi Pratama',
+        ]);
+        $otherStudent = User::factory()->mahasiswa()->create([
+            'name' => 'Budi Santoso',
+        ]);
+        $course->students()->attach([
+            $matchingStudent->id => ['enrolled_at' => now()],
+            $otherStudent->id => ['enrolled_at' => now()],
+        ]);
+
+        $response = $this->actingAs($lecturer)
+            ->get(route('dosen.courses.enrollments.index', [$course, 'search' => 'andi']))
+            ->assertOk()
+            ->assertSee('Tidak ada mahasiswa yang dapat ditambahkan dengan kata kunci pencarian.');
+
+        $this->assertSame(
+            [$matchingStudent->id],
+            $response->viewData('enrolledStudents')->modelKeys()
+        );
+        $this->assertCount(2, $response->viewData('students'));
+        $this->assertCount(0, $response->viewData('availableStudents'));
+    }
+
     public function test_available_student_list_is_paginated(): void
     {
         $lecturer = User::factory()->dosen()->create();

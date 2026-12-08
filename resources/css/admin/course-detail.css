@@ -47,25 +47,6 @@
     font-size: 0.9rem;
 }
 
-.admin-course-detail__back {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--primary);
-    font-size: 0.85rem;
-    font-weight: 650;
-    text-decoration: none;
-}
-
-.admin-course-detail__back:hover {
-    color: var(--primary-light);
-}
-
-.admin-course-detail__back .material-symbols-outlined {
-    font-size: 1.1rem;
-}
-
 .admin-course-detail__panel {
     overflow: hidden;
     border-radius: 1rem;
@@ -517,25 +498,48 @@
 
 #admin-course-detail .admin-course-detail__back {
     display: inline-flex;
-    min-height: 2.65rem;
+    min-height: 0;
     flex: 0 0 auto;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 0.9rem;
-    border: 1px solid var(--border-hairline);
-    border-radius: 0.8rem;
-    background: var(--bg-hover);
-    color: var(--text-primary);
-    font-size: 0.82rem;
-    font-weight: 650;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    margin: 0 0 0.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
     text-decoration: none;
-    transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+    transition: color 160ms ease;
 }
 
 #admin-course-detail .admin-course-detail__back:hover {
-    transform: translateY(-1px);
-    border-color: var(--primary);
+    background: transparent;
     color: var(--primary);
+}
+
+#admin-course-detail .admin-course-detail__course-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin: 0 0 1.1rem;
+}
+
+#admin-course-detail .admin-course-detail__course-heading h1 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+#admin-course-detail .admin-course-detail__course-heading span {
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
 #admin-course-detail .admin-course-detail__panel {
@@ -808,6 +812,91 @@
     white-space: nowrap;
 }
 
+#admin-course-detail .admin-course-detail__table--centered-columns {
+    table-layout: fixed;
+}
+
+#admin-course-detail .admin-course-detail__table--centered-columns th,
+#admin-course-detail .admin-course-detail__table--centered-columns td {
+    text-align: center;
+}
+
+#admin-course-detail .admin-course-detail__table--enrollment th:nth-child(1) {
+    width: 6%;
+}
+
+#admin-course-detail .admin-course-detail__table--enrollment th:nth-child(2) {
+    width: 24%;
+}
+
+#admin-course-detail .admin-course-detail__table--enrollment th:nth-child(3) {
+    width: 17%;
+}
+
+#admin-course-detail .admin-course-detail__table--enrollment th:nth-child(4) {
+    width: 37%;
+}
+
+#admin-course-detail .admin-course-detail__table--enrollment th:nth-child(5) {
+    width: 16%;
+}
+
+#admin-course-detail .admin-course-detail__table--materials th:nth-child(1) {
+    width: 6%;
+}
+
+#admin-course-detail .admin-course-detail__table--materials th:nth-child(2) {
+    width: 42%;
+}
+
+#admin-course-detail .admin-course-detail__table--materials th:nth-child(3) {
+    width: 9%;
+}
+
+#admin-course-detail .admin-course-detail__table--materials th:nth-child(4) {
+    width: 17%;
+}
+
+#admin-course-detail .admin-course-detail__table--materials th:nth-child(5) {
+    width: 26%;
+}
+
+#admin-course-detail .admin-course-detail__table--assignments th:nth-child(1) {
+    width: 6%;
+}
+
+#admin-course-detail .admin-course-detail__table--assignments th:nth-child(2) {
+    width: 31%;
+}
+
+#admin-course-detail .admin-course-detail__table--assignments th:nth-child(3) {
+    width: 20%;
+}
+
+#admin-course-detail .admin-course-detail__table--assignments th:nth-child(4) {
+    width: 15%;
+}
+
+#admin-course-detail .admin-course-detail__table--assignments th:nth-child(5) {
+    width: 28%;
+}
+
+#admin-course-detail .admin-course-detail__table--grades th:nth-child(1) {
+    width: 6%;
+}
+
+#admin-course-detail .admin-course-detail__table--grades th:nth-child(2) {
+    width: 42%;
+}
+
+#admin-course-detail .admin-course-detail__table--grades th:nth-child(3) {
+    width: 30%;
+}
+
+#admin-course-detail .admin-course-detail__table--grades th:nth-child(4) {
+    width: 22%;
+}
+
 #admin-course-detail .admin-course-detail__table td {
     padding: 0.85rem 1rem;
     border-bottom: 1px solid var(--border-hairline);
@@ -828,7 +917,7 @@
 }
 
 #admin-course-detail .admin-course-detail__number {
-    width: 4rem;
+    width: auto;
     color: var(--text-muted);
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -839,6 +928,10 @@
     font-weight: 650;
 }
 
+#admin-course-detail .admin-course-detail__table--centered-columns .admin-course-detail__student-name {
+    text-align: left;
+}
+
 #admin-course-detail .admin-course-detail__email {
     overflow-wrap: anywhere;
 }
@@ -846,13 +939,27 @@
 #admin-course-detail .admin-course-detail__actions {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 0.45rem;
     white-space: nowrap;
 }
 
 #admin-course-detail .admin-course-detail__actions form {
     margin: 0;
+}
+
+#admin-course-detail .admin-course-detail__manage-actions {
+    display: grid;
+    grid-template-columns: 5rem 8.25rem;
+    align-items: center;
+    justify-content: end;
+    gap: 0.45rem;
+}
+
+#admin-course-detail .admin-course-detail__manage-actions > .admin-course-detail__button,
+#admin-course-detail .admin-course-detail__manage-actions > form,
+#admin-course-detail .admin-course-detail__manage-actions > .admin-course-detail__locked {
+    justify-self: start;
 }
 
 #admin-course-detail .admin-course-detail__badge {
@@ -868,8 +975,17 @@
 }
 
 #admin-course-detail .admin-course-detail__locked {
+    display: inline-flex;
+    min-height: 2rem;
+    align-items: center;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 999px;
+    background: var(--bg-hover);
     color: var(--text-muted);
-    font-size: 0.72rem;
+    font-size: 0.68rem;
+    font-weight: 650;
+    white-space: nowrap;
 }
 
 #admin-course-detail .admin-course-detail__empty,
@@ -941,7 +1057,7 @@
     }
 
     #admin-course-detail .admin-course-detail__back {
-        min-height: 2.4rem;
+        margin-bottom: 0.75rem;
     }
 
     #admin-course-detail .admin-course-detail__panel-heading {
@@ -969,6 +1085,18 @@
 
     #admin-course-detail .admin-course-detail__table {
         min-width: 42rem;
+    }
+
+    #admin-course-detail .admin-course-detail__table--enrollment {
+        min-width: 48rem;
+    }
+
+    #admin-course-detail .admin-course-detail__table--materials {
+        min-width: 60rem;
+    }
+
+    #admin-course-detail .admin-course-detail__table--assignments {
+        min-width: 56rem;
     }
 }
 

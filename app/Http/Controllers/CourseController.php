@@ -102,8 +102,25 @@ class CourseController extends Controller
             ->get();
 
         if ($this->isAdminRoute()) {
-            $students = $course->students()
-                ->where('users.role', 'mahasiswa')
+            $search = trim((string) $request->input('search', ''));
+            $filterStudentsBySearch = static function ($query) use ($search) {
+                if ($search !== '') {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.nim_nip', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                    });
+                }
+
+                return $query;
+            };
+
+            $enrolledStudentsQuery = $course->students()
+                ->where('users.role', 'mahasiswa');
+            $students = (clone $enrolledStudentsQuery)
+                ->orderBy('users.name')
+                ->get();
+            $enrolledStudents = $filterStudentsBySearch(clone $enrolledStudentsQuery)
                 ->orderBy('users.name')
                 ->get();
             $course->load([
@@ -121,16 +138,7 @@ class CourseController extends Controller
                 ->where('role', 'mahasiswa')
                 ->whereDoesntHave('courses', fn ($query) => $query->where('courses.id', $course->id));
 
-            if ($request->filled('search')) {
-                $search = trim((string) $request->input('search'));
-                $availableStudentsQuery->where(function ($query) use ($search) {
-                    $query->where('name', 'like', "%{$search}%")
-                        ->orWhere('nim_nip', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            }
-
-            $availableStudents = $availableStudentsQuery
+            $availableStudents = $filterStudentsBySearch($availableStudentsQuery)
                 ->orderBy('name')
                 ->paginate(50)
                 ->withQueryString();
@@ -139,8 +147,10 @@ class CourseController extends Controller
                 'course',
                 'lecturers',
                 'students',
+                'enrolledStudents',
                 'finalGrades',
-                'availableStudents'
+                'availableStudents',
+                'search'
             ));
         }
 

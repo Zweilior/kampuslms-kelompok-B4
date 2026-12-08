@@ -121,14 +121,26 @@
                     <div class="dosen-grade-card__body">
                         <div class="dosen-grade-card__submission">
                             <span class="dosen-grade-card__label">File pengumpulan</span>
-                            <a href="{{ route('submissions.download', $submission) }}" class="dosen-grade-card__file" title="Unduh berkas pengumpulan">
-                                <span class="material-symbols-outlined" aria-hidden="true">description</span>
-                                <span>{{ $submission->original_name }}</span>
-                                @if ($submission->fileSizeForHumans)
-                                    <span class="text-xs text-on-surface-variant font-normal">({{ $submission->fileSizeForHumans }})</span>
+                            <div class="dosen-grade-card__file-actions">
+                                @if (strtolower(pathinfo($submission->original_name, PATHINFO_EXTENSION)) === 'pdf')
+                                    <a href="{{ route('submissions.preview', $submission) }}"
+                                       class="dosen-grade-card__file"
+                                       target="_blank"
+                                       rel="noopener"
+                                       title="Pratinjau berkas pengumpulan">
+                                        <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                        <span>Pratinjau Tugas</span>
+                                    </a>
                                 @endif
-                                <span class="material-symbols-outlined dosen-grade-card__open" aria-hidden="true">download</span>
-                            </a>
+                                <a href="{{ route('submissions.download', $submission) }}" class="dosen-grade-card__file" title="Unduh berkas pengumpulan">
+                                    <span class="material-symbols-outlined" aria-hidden="true">description</span>
+                                    <span>{{ $submission->original_name }}</span>
+                                    @if ($submission->fileSizeForHumans)
+                                        <span class="text-xs text-on-surface-variant font-normal">({{ $submission->fileSizeForHumans }})</span>
+                                    @endif
+                                    <span class="material-symbols-outlined dosen-grade-card__open" aria-hidden="true">download</span>
+                                </a>
+                            </div>
                             <p class="dosen-grade-card__meta">
                                 Dikumpulkan {{ $submission->submitted_at->format('d M Y, H:i') }}
                                 @if ($submission->is_late)

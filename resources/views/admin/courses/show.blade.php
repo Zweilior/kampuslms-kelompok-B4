@@ -5,16 +5,11 @@
 
 <x-layout :title="'Kelola Mata Kuliah - ' . $course->name">
     <main id="admin-course-detail" class="admin-course-detail">
-        <header class="admin-course-detail__hero">
-            <div>
-                <span class="admin-course-detail__eyebrow">Kelola Mata Kuliah</span>
-                <h1 class="admin-course-detail__title">{{ $course->name }} <span>({{ $course->code }})</span></h1>
-                <p class="admin-course-detail__subtitle">Dosen: {{ $course->lecturer?->name ?? 'Belum ditentukan' }}</p>
-            </div>
-            <a href="{{ route('admin.courses.index') }}" class="admin-course-detail__back">
-                <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-                Kembali
-            </a>
+        <x-back-button href="{{ route('admin.courses.index') }}" label="Kembali" class="admin-course-detail__back" />
+     
+        <header class="admin-course-detail__course-heading">
+            <h1>{{ $course->name }}</h1>
+            <span>{{ $course->code }}</span>
         </header>
 
         {{-- Section Enrollment --}}
@@ -55,7 +50,7 @@
                         <input id="available-student-search"
                                type="search"
                                name="search"
-                               value="{{ request('search') }}"
+                               value="{{ $search }}"
                                placeholder="Nama, NIM, atau email">
                     </div>
                 </div>
@@ -64,11 +59,6 @@
                         <span class="material-symbols-outlined" aria-hidden="true">search</span>
                         Cari
                     </button>
-                    @if (request()->filled('search'))
-                        <a href="{{ route('admin.courses.show', $course) }}" class="admin-course-detail__button admin-course-detail__button--reset">
-                            Reset
-                        </a>
-                    @endif
                 </div>
             </form>
 
@@ -115,24 +105,24 @@
                 </div>
             @else
                 <p class="admin-course-detail__empty-note">
-                    {{ request()->filled('search') ? 'Tidak ada mahasiswa yang cocok dengan kata kunci pencarian.' : 'Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.' }}
+                    {{ $search !== '' ? 'Tidak ada mahasiswa yang dapat ditambahkan dengan kata kunci pencarian.' : 'Semua mahasiswa sudah terdaftar atau belum ada akun mahasiswa.' }}
                 </p>
             @endif
 
-            @if ($students->isNotEmpty())
+            @if ($enrolledStudents->isNotEmpty())
                 <div class="admin-course-detail__table-wrap">
-                    <table class="admin-course-detail__table">
+                    <table class="admin-course-detail__table admin-course-detail__table--centered-columns admin-course-detail__table--enrollment">
                         <thead>
                             <tr>
                                 <th scope="col">No.</th>
                                 <th scope="col">Nama</th>
                                 <th scope="col">NIM</th>
                                 <th scope="col">Email</th>
-                                <th scope="col"><span class="sr-only">Aksi</span></th>
+                                <th scope="col">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($students as $student)
+                            @foreach ($enrolledStudents as $student)
                                 <tr>
                                     <td class="admin-course-detail__number">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</td>
                                     <td class="admin-course-detail__student-name">{{ $student->name }}</td>
@@ -153,7 +143,9 @@
                     </table>
                 </div>
             @else
-                <p class="admin-course-detail__empty">Belum ada mahasiswa terdaftar di mata kuliah ini.</p>
+                <p class="admin-course-detail__empty">
+                    {{ $search !== '' ? 'Tidak ada mahasiswa terdaftar yang cocok dengan kata kunci pencarian.' : 'Belum ada mahasiswa terdaftar di mata kuliah ini.' }}
+                </p>
             @endif
         </section>
 
@@ -174,7 +166,7 @@
             </div>
             @if ($materials->isNotEmpty())
                 <div class="admin-course-detail__table-wrap">
-                    <table class="admin-course-detail__table">
+                    <table class="admin-course-detail__table admin-course-detail__table--centered-columns admin-course-detail__table--materials">
                         <thead>
                             <tr>
                                 <th scope="col">No.</th>
@@ -192,18 +184,20 @@
                                     <td><span class="admin-course-detail__badge">{{ $material->type === 'link' ? 'Link' : 'File' }}</span></td>
                                     <td>{{ $material->created_at?->format('d M Y') ?? '—' }}</td>
                                     <td class="admin-course-detail__actions">
-                                        <a href="{{ route('admin.materials.edit', $material) }}" class="admin-course-detail__button admin-course-detail__button--edit">
-                                            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                                            Edit
-                                        </a>
-                                        <form action="{{ route('admin.materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="admin-course-detail__button admin-course-detail__button--remove">
-                                                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                                                Hapus
-                                            </button>
-                                        </form>
+                                        <div class="admin-course-detail__manage-actions">
+                                            <a href="{{ route('admin.materials.edit', $material) }}" class="admin-course-detail__button admin-course-detail__button--edit">
+                                                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                                                Edit
+                                            </a>
+                                            <form action="{{ route('admin.materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="admin-course-detail__button admin-course-detail__button--remove">
+                                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -232,7 +226,7 @@
             </div>
             @if ($assignments->isNotEmpty())
                 <div class="admin-course-detail__table-wrap">
-                    <table class="admin-course-detail__table">
+                    <table class="admin-course-detail__table admin-course-detail__table--centered-columns admin-course-detail__table--assignments">
                         <thead>
                             <tr>
                                 <th scope="col">No.</th>
@@ -250,22 +244,24 @@
                                     <td>{{ $assignment->due_at?->format('d M Y, H:i') ?? '—' }}</td>
                                     <td><span class="admin-course-detail__badge">{{ ucfirst($assignment->status) }}</span></td>
                                     <td class="admin-course-detail__actions">
-                                        <a href="{{ route('admin.assignments.edit', $assignment) }}" class="admin-course-detail__button admin-course-detail__button--edit">
-                                            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                                            Edit
-                                        </a>
-                                        @if ($assignment->submissions_count === 0)
-                                            <form action="{{ route('admin.assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Hapus tugas ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="admin-course-detail__button admin-course-detail__button--remove">
-                                                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        @else
-                                            <span class="admin-course-detail__locked" title="Tugas memiliki submission">Tidak dapat dihapus</span>
-                                        @endif
+                                        <div class="admin-course-detail__manage-actions">
+                                            <a href="{{ route('admin.assignments.edit', $assignment) }}" class="admin-course-detail__button admin-course-detail__button--edit">
+                                                <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                                                Edit
+                                            </a>
+                                            @if ($assignment->submissions_count === 0)
+                                                <form action="{{ route('admin.assignments.destroy', $assignment) }}" method="POST" onsubmit="return confirm('Hapus tugas ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="admin-course-detail__button admin-course-detail__button--remove">
+                                                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <span class="admin-course-detail__locked" title="Tugas memiliki submission">Tidak dapat dihapus</span>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -289,7 +285,7 @@
                 </div>
             </div>
             <div class="admin-course-detail__table-wrap">
-                <table class="admin-course-detail__table">
+                <table class="admin-course-detail__table admin-course-detail__table--centered-columns admin-course-detail__table--grades">
                     <thead>
                         <tr>
                             <th scope="col">No.</th>
@@ -337,6 +333,17 @@
 
     <script>
         (() => {
+            const searchForm = document.querySelector('.admin-course-detail__search');
+            const searchInput = document.getElementById('available-student-search');
+
+            if (searchForm && searchInput) {
+                searchInput.addEventListener('input', () => {
+                    if (searchInput.value === '' && new URLSearchParams(window.location.search).has('search')) {
+                        window.location.assign(searchForm.action);
+                    }
+                });
+            }
+
             const dialog = document.getElementById('remove-student-dialog');
             const studentName = document.getElementById('remove-student-name');
             const removeForm = document.getElementById('remove-student-form');
