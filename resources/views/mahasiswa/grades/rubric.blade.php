@@ -2,9 +2,9 @@
 
 @section('content')
     <div class="mahasiswa-rubric">
-        <a href="{{ route('mahasiswa.courses.show', $course->id) }}" class="mahasiswa-rubric__back">
+        <a href="{{ route('mahasiswa.courses.show', $course->id) }}" class="mahasiswa-page__back">
             <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-            Kembali ke kelas
+            <span>Kembali ke kelas</span>
         </a>
 
         <header class="mahasiswa-rubric__header lms-page-header">
@@ -35,7 +35,7 @@
                 <span class="material-symbols-outlined" aria-hidden="true">format_list_bulleted</span>
                 <span class="mahasiswa-rubric__summary-copy">
                     <span class="mahasiswa-rubric__summary-label">KOMPONEN PENILAIAN</span>
-                    <strong>{{ $gradeComponents->count() }}</strong>
+                    <strong>{{ $gradeComponents->total() }}</strong>
                 </span>
                 <span class="mahasiswa-rubric__summary-note">Komponen yang ditetapkan dosen</span>
             </article>
@@ -55,7 +55,7 @@
                     <span class="mahasiswa-rubric__panel-eyebrow">RINCIAN KOMPONEN</span>
                     <h2>Rubrik penilaian</h2>
                 </div>
-                <span class="mahasiswa-rubric__panel-count">{{ $gradeComponents->count() }} komponen</span>
+                <span class="mahasiswa-rubric__panel-count">{{ $gradeComponents->total() }} komponen</span>
             </div>
 
             @forelse ($gradeComponents as $component)
@@ -109,5 +109,11 @@
                 </div>
             @endforelse
         </section>
+
+        @if ($gradeComponents->hasPages())
+            <div class="mt-6 flex justify-center">
+                {{ $gradeComponents->links('vendor.pagination.custom-pagination') }}
+            </div>
+        @endif
     </div>
 @endsection

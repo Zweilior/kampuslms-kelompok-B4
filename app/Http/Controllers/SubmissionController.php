@@ -329,4 +329,21 @@ class SubmissionController extends Controller
             $submission->original_name ?: basename($submission->file_path)
         );
     }
+
+    public function preview(Submission $submission)
+    {
+        Gate::authorize('download', $submission);
+
+        abort_unless(
+            $submission->file_path && Storage::disk('local')->exists($submission->file_path),
+            404
+        );
+
+        return Storage::disk('local')->response(
+            $submission->file_path,
+            $submission->original_name ?: basename($submission->file_path),
+            ['X-Content-Type-Options' => 'nosniff'],
+            'inline'
+        );
+    }
 }

@@ -52,6 +52,7 @@ class MaterialDownloadTest extends TestCase
             'type' => 'file',
             'file_path' => 'materials/notes.pdf',
             'original_name' => 'catatan.pdf',
+            'mime_type' => 'application/pdf',
         ]);
         $this->linkMaterial = $this->makeMaterial([
             'type' => 'link',
@@ -88,6 +89,39 @@ class MaterialDownloadTest extends TestCase
                 ->assertOk()
                 ->assertDownload('catatan.pdf');
         }
+    }
+
+    public function test_enrolled_student_can_preview_pdf_inline_but_outsiders_cannot(): void
+    {
+        $url = route('mahasiswa.courses.materials.preview', [
+            $this->course,
+            $this->fileMaterial,
+        ]);
+
+        $response = $this->actingAs($this->enrolled)->get($url)->assertOk();
+        $this->assertStringStartsWith(
+            'inline',
+            $response->headers->get('content-disposition')
+        );
+
+        $this->actingAs($this->outsider)->get($url)->assertForbidden();
+    }
+
+    public function test_only_pdf_materials_can_be_previewed(): void
+    {
+        $this->actingAs($this->enrolled)
+            ->get(route('mahasiswa.courses.materials.preview', [$this->course, $this->linkMaterial]))
+            ->assertNotFound();
+    }
+
+    public function test_student_material_list_offers_a_pdf_preview(): void
+    {
+        $this->actingAs($this->enrolled)
+            ->get(route('mahasiswa.courses.materials.index', $this->course))
+            ->assertOk()
+            ->assertSee('Pratinjau materi')
+            ->assertSee(route('mahasiswa.courses.materials.preview', [$this->course, $this->fileMaterial]))
+            ->assertSee('target="_blank"', false);
     }
 
     public function test_outsiders_cannot_download(): void

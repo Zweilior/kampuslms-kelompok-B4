@@ -76,14 +76,6 @@
     @apply text-white;
 }
 
-.lms-page-header .mahasiswa-page__back {
-    @apply border-[rgba(255,255,255,0.8)] bg-[rgba(255,255,255,0.96)] text-[#36552c];
-}
-
-.lms-page-header .mahasiswa-page__back:hover {
-    @apply bg-white text-[#27451e];
-}
-
 .lms-page-header .dosen-assignment__create {
     @apply flex-none border-[rgba(255,255,255,0.8)] bg-[rgba(255,255,255,0.96)] text-[#36552c];
 }
@@ -103,11 +95,6 @@
 .lms-page-header .mahasiswa-page__pill,
 .lms-page-header .mahasiswa-rubric__course-code {
     @apply border-[rgba(255,255,255,0.3)] bg-[rgba(255,255,255,0.16)] text-white;
-}
-
-.lms-page-header > a.mahasiswa-rubric__back {
-    @apply basis-full text-[rgba(255,255,255,0.88)];
-    order: -1;
 }
 
 .lms-page-header > a:first-child:not(.dosen-assignment__create) {

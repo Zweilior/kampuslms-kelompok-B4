@@ -2,12 +2,13 @@
 
 @section('content')
     <div class="mahasiswa-page mahasiswa-page--materials">
+        <a href="{{ route('mahasiswa.courses.show', $course->id) }}" class="mahasiswa-page__back">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke kelas</span>
+        </a>
+
         <header class="mahasiswa-page__header lms-page-header">
             <div class="mahasiswa-page__header-copy">
-                <a href="{{ route('mahasiswa.courses.show', $course->id) }}" class="mahasiswa-page__back">
-                    <span class="material-symbols-outlined">arrow_back</span>
-                    Kembali ke kelas
-                </a>
                 <h1 class="mahasiswa-page__title">Materi perkuliahan</h1>
                 <p class="mahasiswa-page__description">{{ $course->name }} · {{ $course->materials_count ?? (method_exists($materials, 'total') ? $materials->total() : $materials->count()) }} materi tersedia</p>
             </div>
@@ -18,17 +19,27 @@
             @forelse($materials as $material)
                 <article class="mahasiswa-page__list-item">
                     <div class="mahasiswa-page__icon-box"><span class="material-symbols-outlined">description</span></div>
-                    <div class="mahasiswa-page__list-copy">
-                        <strong>{{ $material->title }}</strong>
-                        @if ($material->type === 'file' && $material->original_name)
-                            <p class="text-xs text-on-surface-variant font-medium">
-                                {{ $material->original_name }}
-                                @if ($material->fileSizeForHumans)
-                                    · {{ $material->fileSizeForHumans }}
-                                @endif
-                            </p>
+                    <div class="mahasiswa-page__material-content">
+                        <div class="mahasiswa-page__list-copy">
+                            <strong>{{ $material->title }}</strong>
+                            @if ($material->type === 'file' && $material->original_name)
+                                <p class="text-xs text-on-surface-variant font-medium">
+                                    {{ $material->original_name }}
+                                    @if ($material->fileSizeForHumans)
+                                        · {{ $material->fileSizeForHumans }}
+                                    @endif
+                                </p>
+                            @endif
+                            <p>{{ $material->description }}</p>
+                        </div>
+                        @if ($material->type === 'file' && $material->mime_type === 'application/pdf' && $material->file_path)
+                            <a href="{{ route('mahasiswa.courses.materials.preview', [$course, $material]) }}"
+                                target="_blank" rel="noopener noreferrer"
+                                class="mahasiswa-page__material-preview-link">
+                                <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                                Pratinjau materi
+                            </a>
                         @endif
-                        <p>{{ $material->description }}</p>
                     </div>
                     @if ($material->external_url)
                         <a href="{{ $material->external_url }}" target="_blank" rel="noopener noreferrer"

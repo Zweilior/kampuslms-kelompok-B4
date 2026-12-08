@@ -221,6 +221,7 @@ class MahasiswaGradesTest extends TestCase
             'name' => 'Basis Data',
             'code' => 'BD101',
             'sks' => 3,
+            'description' => 'Pengantar perancangan dan pengelolaan basis data.',
         ]);
 
         $course->students()->attach($student->id, ['enrolled_at' => now()]);
@@ -229,6 +230,7 @@ class MahasiswaGradesTest extends TestCase
             ->get(route('mahasiswa.courses.show', $course->id))
             ->assertOk()
             ->assertSee('Basis Data')
+            ->assertSee('Pengantar perancangan dan pengelolaan basis data.')
             ->assertSee('BD101')
             ->assertSee('3 SKS')
             ->assertSee('mahasiswa-page__grid--course-actions', false)
@@ -291,6 +293,36 @@ class MahasiswaGradesTest extends TestCase
         $this->actingAs($otherStudent)
             ->get(route('mahasiswa.courses.grade-components.index', $course->id))
             ->assertForbidden();
+    }
+
+    public function test_student_rubric_components_are_paginated(): void
+    {
+        $student = User::factory()->mahasiswa()->create();
+        $lecturer = User::factory()->dosen()->create();
+        $course = Course::factory()->create(['lecturer_id' => $lecturer->id]);
+        $student->courses()->attach($course->id, ['enrolled_at' => now()]);
+
+        foreach (range(1, 10) as $number) {
+            GradeComponent::create([
+                'course_id' => $course->id,
+                'name' => "Tugas Rubrik {$number}",
+                'weight' => 5,
+            ]);
+        }
+        GradeComponent::create([
+            'course_id' => $course->id,
+            'name' => 'Rubrik Halaman 2',
+            'weight' => 5,
+        ]);
+
+        $response = $this->actingAs($student)
+            ->get(route('mahasiswa.courses.grade-components.index', ['course' => $course->id, 'page' => 2]));
+
+        $response
+            ->assertOk()
+            ->assertSee('11 komponen')
+            ->assertSee('Rubrik Halaman 2')
+            ->assertDontSee('Tugas Rubrik 1');
     }
 
     public function test_course_grade_detail_shows_assignment_scores_and_category_weights(): void

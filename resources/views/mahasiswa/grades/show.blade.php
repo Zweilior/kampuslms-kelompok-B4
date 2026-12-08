@@ -2,12 +2,13 @@
 
 @section('content')
     <div class="mahasiswa-page mahasiswa-page--grades">
+        <a href="{{ route('mahasiswa.courses.show', $course->id) }}" class="mahasiswa-page__back">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Kembali ke kelas</span>
+        </a>
+
         <header class="mahasiswa-page__header lms-page-header">
             <div class="mahasiswa-page__header-copy">
-                <a href="{{ route('mahasiswa.courses.show', $course->id) }}" class="mahasiswa-page__back">
-                    <span class="material-symbols-outlined">arrow_back</span>
-                    Kembali ke kelas
-                </a>
                 <h1 class="mahasiswa-page__title">Nilai Tugas</h1>
                 <p class="mahasiswa-page__description">{{ $course->name }} · Rincian nilai dan bobot penilaian.</p>
             </div>
