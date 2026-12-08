@@ -7,6 +7,10 @@
     <main id="admin-course-detail" class="admin-course-detail">
         <x-back-button href="{{ route('admin.courses.index') }}" label="Kembali" class="admin-course-detail__back" />
      
+        <header class="admin-course-detail__course-heading">
+            <h1>{{ $course->name }}</h1>
+            <span>{{ $course->code }}</span>
+        </header>
 
         {{-- Section Enrollment --}}
         <section class="admin-course-detail__panel admin-course-detail__panel--enrollment" aria-labelledby="course-students-title">

@@ -520,6 +520,28 @@
     color: var(--primary);
 }
 
+#admin-course-detail .admin-course-detail__course-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    margin: 0 0 1.1rem;
+}
+
+#admin-course-detail .admin-course-detail__course-heading h1 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+#admin-course-detail .admin-course-detail__course-heading span {
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
 #admin-course-detail .admin-course-detail__panel {
     margin: 0 0 1.25rem;
     overflow: hidden;
