@@ -202,13 +202,20 @@ class MaterialController extends Controller
     // DOSEN METHODS
     // --------------------------------------------------------------------------
 
+
     public function dosenIndex(Course $course)
     {
-        Gate::authorize('viewAny', [Material::class, $course]); // BARU
+        Gate::authorize('viewAny', [Material::class, $course]);
 
-        $materials = $course->materials()->latest()->get();
+        // Eager loading relasi course untuk mencegah LazyLoadingViolationException
+        $materials = $course->materials()
+            ->with('course')
+            ->latest()  
+            ->get();
+
         return view('dosen.materials.index', compact('course', 'materials'));
     }
+
 
     public function dosenCreate(Course $course)
     {
