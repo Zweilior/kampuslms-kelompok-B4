@@ -7,7 +7,7 @@
 | Kelompok | B4 |
 | Tanggal Finalisasi | 1 Desember 2026 |
 | Repositori GitHub | [kampuslms-kelompok-B4](https://github.com/Zweilior/kampuslms-kelompok-B4) |
-| URL Aplikasi Produksi | [Aplikasi EduSpace](https://kampuslms-kelompok-b4-production-1947.up.railway.app) |
+| URL Aplikasi Produksi | [Aplikasi EduSpace](kampuslms-kelompok-b4-production-504d1f60.up.railway.app) |
 
 **Anggota Kelompok B4:**
 1. **Laudya Aprilia Khoirum** — NIM 10241038
